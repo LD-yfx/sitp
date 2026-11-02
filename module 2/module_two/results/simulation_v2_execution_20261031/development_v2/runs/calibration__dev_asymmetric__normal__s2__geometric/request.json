@@ -1,0 +1,45 @@
+{
+  "frozen_sha256": "1f1b1186bad4498e06f9a6686f5d2c56af0eb1b44c6f8c19bc4a71e71586477f",
+  "run_sha256": "ea1a174be3242160ef3a8ba7dd5617998b7e96a1cef4ee4b2ce555afd5e736e9",
+  "run": {
+    "run_id": "calibration__dev_asymmetric__normal__s2__geometric",
+    "phase": "calibration",
+    "map_id": "dev_asymmetric",
+    "seed": 2,
+    "condition": "normal",
+    "method": "geometric",
+    "comparison_group": "calibration",
+    "sequence": 16
+  },
+  "worker_index": 0,
+  "command": [
+    "/usr/bin/python3",
+    "-m",
+    "quality_localization_benchmark.runner",
+    "--map-id",
+    "dev_asymmetric",
+    "--condition",
+    "normal",
+    "--seed",
+    "2",
+    "--method",
+    "geometric",
+    "--phase",
+    "calibration",
+    "--run-id",
+    "calibration__dev_asymmetric__normal__s2__geometric",
+    "--output",
+    "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s2__geometric/artifacts",
+    "--ros-domain",
+    "85",
+    "--gazebo-port",
+    "11585"
+  ],
+  "smoke_gate": {
+    "result_path": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/smoke_accelerated_03/result.json",
+    "result_sha256": "35159f643f2f9259b5938d004ffee6fc1b6dd86d834b18b1d4b44b5ca723b1fb",
+    "manifest_path": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/smoke_accelerated_03/manifest.json",
+    "manifest_sha256": "9845bb11ea1f73f551a20b461df9776ef608557c0e103533cba5c3ae07a17743"
+  },
+  "started_utc": "2026-10-31T16:10:31.748524+00:00"
+}

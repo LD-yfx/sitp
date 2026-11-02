@@ -1,0 +1,819 @@
+{
+  "schema_version": 2,
+  "run_id": "test__test_ring__normal__s100__nonlinear",
+  "phase": "test",
+  "map_id": "test_ring",
+  "seed": 100,
+  "condition": "normal",
+  "method": "nonlinear",
+  "estimator": "AMCL laser localization",
+  "fusion": "amcl_mlp",
+  "model_report": {
+    "status": "trained_on_complete_development_matrix",
+    "model_type": "amcl_quality_mlp_v1",
+    "target": "exp(-hypot(position_error/0.30m,yaw_error/10deg)); empirical score",
+    "features": [
+      "q_laser",
+      "q_visual",
+      "illumination_quality",
+      "geometry_complexity",
+      "openness"
+    ],
+    "test_data_used": false,
+    "run_count": 24,
+    "sources_sha256": {
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s0__geometric/artifacts/module_one.csv": "ec63075b9a8c1e9f4447981c7ee413f918c46e3793a7ea2ecdff65f8b49b5d2e",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s0__geometric/artifacts/manifest.json": "769c0c853eb0aba936b78fbc4466447c346bdea9db9809822f3fd7af58903097",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s0__geometric/artifacts/result.json": "c136f86ae51648da8fe69113054b596bb0db12b144047703070dec4da147a161",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s0__geometric/artifacts/quality_pairs.jsonl": "a7a0f94fd1940bdaa4c43f02493ec1d5b23a2b67636101e7dd612ed95dcebc98",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s0__geometric/artifacts/graph_ready.json": "25fc2e9c46d9f039b8e9a6d92e0ddcb75fddc8eb5b96e7457dc480fc6d7d1c80",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s0__geometric/artifacts/bag/metadata.yaml": "020afa568fee50ec8b84877adaf70f3877cbb8bed971c8c48f96208f696b988a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s0__geometric/artifacts/bag/bag_0.db3.zstd": "4965d887e277beef2cb0d323babbfe94b22343ee875a59f5c4b1eb288118c40a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s1__geometric/artifacts/module_one.csv": "34d3ea151b855c0ec7df20712dcfdebf28e65ede4620c8aae4d431d158edadcf",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s1__geometric/artifacts/manifest.json": "1cf115e5dcf1f6a782723cd3a09f2502480cb2702bbfbc992afb4a0cb295340d",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s1__geometric/artifacts/result.json": "5e8ca935a99debd4100747ffbc9850f6d6b0c5da69f636ad8be552269da482ef",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s1__geometric/artifacts/quality_pairs.jsonl": "30cf77b22a2289159a30947952c5be2f17583dc584fc7201d980574a541589dc",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s1__geometric/artifacts/graph_ready.json": "4227de5b7d2acde0ce9ae13fde990a68679784f68aacf46607542bee7caa4f91",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s1__geometric/artifacts/bag/metadata.yaml": "727047c3bf97ad54bccf5a626a109af34ab45c40c5a95802298f70d4dd038572",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s1__geometric/artifacts/bag/bag_0.db3.zstd": "d04edb78c43f9b24e1060e78997db3a10472cddb986a7aa37563ce50c891e3e2",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s2__geometric/artifacts/module_one.csv": "c05ce8a8c57996f579e54a7f6af951f506e5254a3cf84252c119830c2e23a5cc",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s2__geometric/artifacts/manifest.json": "e6458a7170e1e9de9d5a803c8e634c574ac2973c58d1d41a1e0186dcf4373484",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s2__geometric/artifacts/result.json": "f74ef9a06d81cac535ef467eef9c8cb83de620c3b085e0bbeed25ba4187240fe",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s2__geometric/artifacts/quality_pairs.jsonl": "6d2fc34237325e745b80ac8b5df000bfd2a77f20309e6f6276d4d09a98cf844a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s2__geometric/artifacts/graph_ready.json": "44972879700be969fcd24024b64ede629a16b48d8aa52b0ec5adbbf66e97706b",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s2__geometric/artifacts/bag/metadata.yaml": "56fb8a1549ba70960e4788d7b8fce9d546923d880ba71226d1e52533f319b058",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__combined__s2__geometric/artifacts/bag/bag_0.db3.zstd": "b499d6ec22edf7015cc449e43c8581baeabc4038a039ab47792dfa4ced8ad84a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s0__geometric/artifacts/module_one.csv": "4990427f5d2724fb4eaa1dd86935a0a9f079619c87a906d0105781536f876622",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s0__geometric/artifacts/manifest.json": "562d22f83f9fc70fd54024e270adc7720a3e9e539fc30135b05516abeeab2620",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s0__geometric/artifacts/result.json": "81f0ed50ce04190a2c0b39c04c2e0f9563dc6a612aa79edbe6a8a882e8a1e289",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s0__geometric/artifacts/quality_pairs.jsonl": "680a2b38a0275927325b46db6aee1c73c36deb1d0358f9eb6546db9e50dcf4b3",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s0__geometric/artifacts/graph_ready.json": "fc4b1e2b149ed5385e5c001b16a71f743a7dc93b7ce85f58af4d0d6b2391df99",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s0__geometric/artifacts/bag/metadata.yaml": "38d1517af0cbe621795f3190ee5a14a03cc6f6acacba045e9b3840c94f960f5e",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s0__geometric/artifacts/bag/bag_0.db3.zstd": "266fa1e58caa6c1e7f24c96a4bfbca77f8a28010d276e6a5e31f415deb3ddf33",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s1__geometric/artifacts/module_one.csv": "1668ebb3cf96dcd1fbf1273a2783365d922c731f82d8b260b6bfeed8c94be52a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s1__geometric/artifacts/manifest.json": "e34a2479e04b58e244fef121ab53f513a4fe3f3a634ed9ba21c7d304d95202cc",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s1__geometric/artifacts/result.json": "e270cd77eae3d60c806fceba1797972af423cabd9cf52f94a4b97eae228b253c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s1__geometric/artifacts/quality_pairs.jsonl": "346d706a86b28c3d0d1b98c19a3df0aa500485125c6d57de60ce5f80102e5c4b",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s1__geometric/artifacts/graph_ready.json": "842ce660522c21fde756766ac4700bd7f306f13f23f59dbc0705c804f63ae87e",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s1__geometric/artifacts/bag/metadata.yaml": "9dda86872af1c5609e4d84097af1a3a9a98b5e21ce9ce2905dcd7d81f47ec965",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s1__geometric/artifacts/bag/bag_0.db3.zstd": "1bf1d35162d99d51426c24b0cf7ed3591398b68303f72fa87a7a3f0a5a2062dc",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s2__geometric/artifacts/module_one.csv": "5a3e1f3924112b6bba906dfd8049ce9d0f5cb2bfffd1243f1c6e064aff6cd02c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s2__geometric/artifacts/manifest.json": "a615da0b96a1024b56fc2328c25107acf68db88466a2004cb592fc67790801a3",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s2__geometric/artifacts/result.json": "016cf7a617e420f11e76b17483e8a007e8d3bb9cefe00fd800bbcdefc7599caa",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s2__geometric/artifacts/quality_pairs.jsonl": "6fc3f1552418bddc13436f696c469e0ed85dee553cb2ef43078048cfc894d8f2",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s2__geometric/artifacts/graph_ready.json": "1343e4f68f59caef8e235b8e63462b9837c3835fe58a39351653686e5cda4d1a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s2__geometric/artifacts/bag/metadata.yaml": "caeb4e0cfe94c7e804ec4d22714ba2bde287fe96bc552966fb57d4db2b15e56f",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__laser__s2__geometric/artifacts/bag/bag_0.db3.zstd": "3bf84a311a4eb71625ad2fd854320fefd15c36b1ef46f2826943c477ce814a77",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s0__geometric/artifacts/module_one.csv": "e7f3da223966d4246f7e47754c6330c90cdc74770f8ee2e15d276b41b312458a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s0__geometric/artifacts/manifest.json": "b1d6f049ac981a004f9dd070908c19df4656ad6bc0392f86246aecb7e4ca576f",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s0__geometric/artifacts/result.json": "1267a3cc2c72e58eb10438a69d930e3a9745bdcaad3bce36972b22d0d4fc1a12",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s0__geometric/artifacts/quality_pairs.jsonl": "a9a074a0e8b4d367084bbb2fddddba1ab5c8b99b01bfdb874e66cde9269b31b2",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s0__geometric/artifacts/graph_ready.json": "d8ecec7845a7b3c7c1764f20d11189fa8d12ab3e716fc674369bdcc4c2a7542b",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s0__geometric/artifacts/bag/metadata.yaml": "468afaca564bdcdbed37aa8f7e2c1a9005ab81461f02adb8e48232ed1402d5d8",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s0__geometric/artifacts/bag/bag_0.db3.zstd": "4f6710321fedb407e983a0a4f64f506b61f44880e40e81dd776edb1534e4e847",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s1__geometric/artifacts/module_one.csv": "69c803ab46e18bae4989d6b1a44631b005c49cdf2db3e2902b426ba5689b399c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s1__geometric/artifacts/manifest.json": "a4296612ed1f56f9a00215997f13372abcd6dc18926019d8406bf8ac2472b1c4",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s1__geometric/artifacts/result.json": "0616de5aedf85c297581a845ef93cf23e9f056df8ac82e45ff7404edfcd2b73d",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s1__geometric/artifacts/quality_pairs.jsonl": "3141c1e683c61daec7540e2c7071ababf2d5aa3efe843ac8c4197772774125f0",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s1__geometric/artifacts/graph_ready.json": "0cc89ebf313aee3b4a608f482db299924b6f85ba08cbf1cf71ea44cce3b851f8",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s1__geometric/artifacts/bag/metadata.yaml": "ff2ba1d9a8f61db7a73afddffd74e500a6049ce3cc5c611497615171920590de",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s1__geometric/artifacts/bag/bag_0.db3.zstd": "c82cf0d8adce29c792bc7fdbe8c42927883cfa7428a694cee41c3aa46ea04b71",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s2__geometric/artifacts/module_one.csv": "4e79a00220da2625a519bb20bfc08e8530d0b6c83bef3827ab5aea678c34f71f",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s2__geometric/artifacts/manifest.json": "3464fdc8fc59219f203e0bd6bfc2d36fda32d7541752852b42c10850ada5a13c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s2__geometric/artifacts/result.json": "60c00c6a52e0730c0f02e2d5337effa2b5cc212d14092634e81a35afd01a28f0",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s2__geometric/artifacts/quality_pairs.jsonl": "146eb10596d95274169db47149111358b78b2ba60a0132777d2c432f46e59afb",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s2__geometric/artifacts/graph_ready.json": "16ee6cf3e4e85c3ede7410879419d673f00d9a6d86480471b4a558f85c37ff98",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s2__geometric/artifacts/bag/metadata.yaml": "95828e7027168085b60f4990f7e4bcfef1d39d396c8883e246d7aa1ef5145804",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__normal__s2__geometric/artifacts/bag/bag_0.db3.zstd": "f7dd7ef5a179c5656c28cdeaba19b86ceb573d6cf30a5cd4e445a352e9e7cff4",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s0__geometric/artifacts/module_one.csv": "1191fbf9c39a91df636734044ef50680718069da86d4e4a2d3a7be62bcfc64a6",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s0__geometric/artifacts/manifest.json": "5a03c3293607f1521d388f94d9da2a6e8e4b9c5e487ba842fd1c57e645b3724a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s0__geometric/artifacts/result.json": "f6d3d10be7e24ea36fdeb56edccc1a2d239389d17253b868a0208f4d3e92bea0",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s0__geometric/artifacts/quality_pairs.jsonl": "836fd83e402fcb3384d866d771f5069d957d2dd90fcdda1c7160e9244f3ebe94",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s0__geometric/artifacts/graph_ready.json": "061130f8d1a2bf19d21697dd312f4f456111cda8dec059721c758797f9aa38b3",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s0__geometric/artifacts/bag/metadata.yaml": "ab920147068b50c4d6a5d326ee0e7ddd931e729e8ef932f8f44249c36749e943",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s0__geometric/artifacts/bag/bag_0.db3.zstd": "12caf4e334bbea8b1cee04258f01a96510ffd382dc4a6dd4c30cd0da7ce35b76",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s1__geometric/artifacts/module_one.csv": "e1d4c71db25fe7a529bf13369e521293823929c63fb35e6309a7c6bd01cf1c09",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s1__geometric/artifacts/manifest.json": "c947954e7b5be030a1e68457236b6bb9332d750a5ec6802921cc1d8e3daffe49",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s1__geometric/artifacts/result.json": "c0ffb25aff7478184d129d4f87d3085f697bb9f85290a370e869b48e9ad05862",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s1__geometric/artifacts/quality_pairs.jsonl": "c7734f1d9dea0b81fdda5ad4608d4d1d440cb88ba0b8130db73391ada7cfb692",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s1__geometric/artifacts/graph_ready.json": "068e4fd538aa6a5b94c7f9638209b56daac51f64b924b0d003dd6f1edf99bdd4",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s1__geometric/artifacts/bag/metadata.yaml": "3218a37c9fb5914d181b475ad22d2ed5a57aa61dbbbd0b5beb6ad0369c445c02",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s1__geometric/artifacts/bag/bag_0.db3.zstd": "c2906a21eb437778b87676e3177527432909ab493033a91ed5b4f21960e94139",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s2__geometric/artifacts/module_one.csv": "ebb95058afa40fb8fff4a9956a62cfb6a73171340037d5632fba39a7f2bbd08a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s2__geometric/artifacts/manifest.json": "3aa0a0654771bf034265d2050f9fa7495f165cbd3ed60701b0df09dbd84ac96c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s2__geometric/artifacts/result.json": "4ba1c3fbc5384bc4fd134730ad278d5610818611f0fcf24660d1b482fbf95940",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s2__geometric/artifacts/quality_pairs.jsonl": "7f71840ea866a27439831d0662fa75aa50306971a6273c268110d1e6e719a1ea",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s2__geometric/artifacts/graph_ready.json": "6128ed9649178b4ed824418bfcd7ac0d3d8cc31aa18bc0706fd986c3b045fe9d",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s2__geometric/artifacts/bag/metadata.yaml": "eda8f82088091010d34d4b2d73126fbf4486e9b807bf6804af81902da3473c92",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_asymmetric__visual__s2__geometric/artifacts/bag/bag_0.db3.zstd": "de65afc398776d3dd26374818c40afb543af94af1d1d434390779e28e72fa2f8",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s0__geometric/artifacts/module_one.csv": "6ce571b5c0bd17fd06ec6c692c12c71284baa1ab1ea4a574fce3827ed838a786",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s0__geometric/artifacts/manifest.json": "dae6229e8b483081fdb74d9aaf77658106419445cf52c262096b0fa3665b22e6",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s0__geometric/artifacts/result.json": "eae1201e93b63466520687461f0ad9e14519067bc3e48cd9aa9a19167a190029",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s0__geometric/artifacts/quality_pairs.jsonl": "d8874cb3e9bc0bbb7724ffaec007db7c10a0a15fbdc8e5939cfb4035d2598167",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s0__geometric/artifacts/graph_ready.json": "1c94130d127493f6dfaff7a4bde94ac62e9dee8634f930b01da1e31ad6edd22c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s0__geometric/artifacts/bag/metadata.yaml": "d1b38560f30732ca23d4d12cc7f95cfb611265f9ba2354d71b24526e2f9bbe42",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s0__geometric/artifacts/bag/bag_0.db3.zstd": "28d254713747698c4431274be523ef0c4011a9d6b6657736b96a7e651570074c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s1__geometric/artifacts/module_one.csv": "074a930bc6f94d69e2ad12802af9f5a9279371f90fe5d307f6ef50eef951caa1",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s1__geometric/artifacts/manifest.json": "9211656054c347f35737e50fd32aaf992d10c7e43aba81899820c4b6e91e6acc",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s1__geometric/artifacts/result.json": "6890dd3165edbeb485095776de5b75a30cbec925ffe474aecca1974f3baf5c25",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s1__geometric/artifacts/quality_pairs.jsonl": "ec983d01335a73905e037c5686c49a466af5674e4dbbb272f8b52965863efed0",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s1__geometric/artifacts/graph_ready.json": "e2baafd93a31b773733762b1d61c2e776f97bb2b940837bce798b185534a2854",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s1__geometric/artifacts/bag/metadata.yaml": "a8521b7e3f799038ded9b1543bbfe58d9221362855bcc9ff504ad5275e92600c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s1__geometric/artifacts/bag/bag_0.db3.zstd": "64776da804993835fa1930bcc3c795b01a4e20776c18983a3208dd0be5f24a68",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s2__geometric/artifacts/module_one.csv": "bb57f1973097941c489dfd39fabdd76552c24540c7c7e9813ef701436481f4a8",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s2__geometric/artifacts/manifest.json": "2833156acca61a309fc0fa5682a895ecb50d9a34010628da432ebab37ccb2986",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s2__geometric/artifacts/result.json": "901d4a57afe1f31cd88fa638d8b660a67ed6806691dd635a565553835126621a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s2__geometric/artifacts/quality_pairs.jsonl": "0cebec58d1974cf1e17d9db0314a2d8afc7f65d14ea3237f6a55d27e8ae04e06",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s2__geometric/artifacts/graph_ready.json": "545fc16d4f8f4098f87bd1e8570f52c6ae84e694696d06e7df283940285e333d",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s2__geometric/artifacts/bag/metadata.yaml": "ad567af2b4560daa082c37156577bf3efb30bb735b54b0f42a71d4b675b165c4",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__combined__s2__geometric/artifacts/bag/bag_0.db3.zstd": "02d92ac20dd516b063fc26514bd991a030cab403f188022024b8d6af550ac3d9",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s0__geometric/artifacts/module_one.csv": "9d299c23dcf68ff2c9dd84cf68e03aa5f257e2e006f15aba1c576dfd2b1b817e",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s0__geometric/artifacts/manifest.json": "1c36e6ca3c433dc8c371ef98d8b9e9c82c871260ab32814db4acbba01926239f",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s0__geometric/artifacts/result.json": "d9d4c2ec6ae652b6ac730505d8a9cf52e2ee02b9027f5d30642a33873369aeb9",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s0__geometric/artifacts/quality_pairs.jsonl": "605504da8758b63944a94fbdfebb7b9d21585864dfc98d2b563a0cb4bb9e7a42",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s0__geometric/artifacts/graph_ready.json": "762f79aa669f6316376a91be0cd3de8c3c41f43aa18555ba60ed54d63a116724",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s0__geometric/artifacts/bag/metadata.yaml": "6de8975c0aed40509b840bfb0b500663d77b6192672c80debfa0bcf5f889f997",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s0__geometric/artifacts/bag/bag_0.db3.zstd": "2a632ec9da6f30680def1be8ed083e0f8c3387606f7a0d72e22fb15f3cfd2fb8",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s1__geometric/artifacts/module_one.csv": "e3ed15817ffbde870b5fbb7c60aba227337098bfc94672f502a1abb0cba1a041",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s1__geometric/artifacts/manifest.json": "02b0008cd8fa9786ec5cca5cfd55d8fc77e5825e11f6112bbfb72e979bcb0167",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s1__geometric/artifacts/result.json": "0c2bc91ad35b65ae1f95904c7d30e00be610b771d4e0cf25fb7a2456961d6aca",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s1__geometric/artifacts/quality_pairs.jsonl": "286fcb9ca06030bfe73b2247fd8d1021e9faeabbba819cc5ae527859e165ceac",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s1__geometric/artifacts/graph_ready.json": "2e9b82e6c8d1dffe9b040718216cfec0e06fdf7a3905053ed43e9b9e6d6ac41e",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s1__geometric/artifacts/bag/metadata.yaml": "072b16a5687e97b874e2a1343e893d4397a156cb22626e5cf01e7012fd4d0795",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s1__geometric/artifacts/bag/bag_0.db3.zstd": "b1c21e63fd8a2ce74761f321540a3c41a966afd04a85f0e26b90339f83488a7c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s2__geometric/artifacts/module_one.csv": "6cae6e56cd37cddb5dffe4a63d27ba586714a6d8c44789f22da81aa3327e3a97",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s2__geometric/artifacts/manifest.json": "68d1a17810d10a04fe01114f6318cb52eb5df6df28f637da3997ac11e896c939",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s2__geometric/artifacts/result.json": "984d8ce8717315ab885ddc2a29b9f46bbb3f8b27a070bcd76ef80e5f4752b32a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s2__geometric/artifacts/quality_pairs.jsonl": "9f7a0f5623e27f837b6b518efcd56b8e5b46e4b0068b42d5bb972144583290f4",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s2__geometric/artifacts/graph_ready.json": "1ee662e1f85da71a814efbb1c1bf7fea9b967f3fa2a60f79b58b5acbc5a23abf",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s2__geometric/artifacts/bag/metadata.yaml": "8bf5d9a1d1f578cb299f03224974d5189e44be266bf97f70f0101fceb5ff4266",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__laser__s2__geometric/artifacts/bag/bag_0.db3.zstd": "ef533bf29e3ed9563cb7c97aa5b8d2df8aba82b76f9628b8a2c0516960819430",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s0__geometric/artifacts/module_one.csv": "e6201b2ec81b011ea455590df16a137116ff2c7d625d975513943aad3b52969d",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s0__geometric/artifacts/manifest.json": "865d0b250d7503f09f228ecedd969c2d3fd12da219ad52939a0d6bfc7f497cb7",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s0__geometric/artifacts/result.json": "db7c5f03157dc2e17a60958d014ef8a0a241e204bb3939bd6ef325cc9d9356f2",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s0__geometric/artifacts/quality_pairs.jsonl": "d8ea8598159e4581d02d9051bd4824b25ce920767fe4c0bbab2786f5f20f529b",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s0__geometric/artifacts/graph_ready.json": "c4687b2a6b105c91724108a336ca7dca4b914eb91bd5a86deb423e6e03e8d1b2",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s0__geometric/artifacts/bag/metadata.yaml": "14146a2605bfa0eaab4f3cff2af67a28682b912b473f2607a7b5f87db158147c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s0__geometric/artifacts/bag/bag_0.db3.zstd": "85aa5cf7ccf6ecab3ecb4db41b02c65bcba70289e47df3b5708412bdd4e30611",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s1__geometric/artifacts/module_one.csv": "b5f8c9f3ab2a7b44ae3442a5fcb13ee4ffa33229eabbc7ee4b61e941c4bd1403",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s1__geometric/artifacts/manifest.json": "59b220344b18ddf5aacd635c722af0d3c492a0b126eb9eb47884743afd829008",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s1__geometric/artifacts/result.json": "8cbc909befd998ee15b825deee5f3cca48684f474645d250c017ec0a1a97726b",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s1__geometric/artifacts/quality_pairs.jsonl": "f87f59c2d7f52840bbf82f4cb89564e5f95d2f13aaa812b7ea09edec91b6aece",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s1__geometric/artifacts/graph_ready.json": "63c7c34eb80ec0595092f83439689ae25270d6799c6532d846c8dcbefc989123",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s1__geometric/artifacts/bag/metadata.yaml": "7c5140a1777178a88e918d637e095be5bc5d0b869748b42d4eb1460a8518f8d0",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s1__geometric/artifacts/bag/bag_0.db3.zstd": "fdcfc63b911e496ee00745fec4a997df901c9c8aaac3a2f2d8aa027d80ce2251",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s2__geometric/artifacts/module_one.csv": "b03cb893ff6889479f2c49c6b2ad288036bb0187cad1234e7f572cc1677cf6a9",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s2__geometric/artifacts/manifest.json": "ff8747ba4e68baae645e3f5fbde034471b421060ea74f6396ad1a21149b2fc2a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s2__geometric/artifacts/result.json": "355c605640ce8503b9a02e31eb924fe3a1972f4fbbe7feb2bb7a3c14f67bd5c3",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s2__geometric/artifacts/quality_pairs.jsonl": "f1027c964893d9ea53f5a5a616c771d72561c2f6bb137709c192706b1b0b20fc",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s2__geometric/artifacts/graph_ready.json": "30c59b3a4417a2dfa800dbcbef58b9fefd211a52b3f633a9ff2a47935047724c",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s2__geometric/artifacts/bag/metadata.yaml": "195be7f9ffff8681e65219a6bcabfa11b28766f17da525902004398e4f465170",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__normal__s2__geometric/artifacts/bag/bag_0.db3.zstd": "dd43cc8098257fe5e3df3f8d21c312287b44fab369970fcedc44b47b3377f432",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s0__geometric/artifacts/module_one.csv": "9e1c5f9c07af5de7e32f1a5b680304fd50845da106887eea2590ce26f27aab84",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s0__geometric/artifacts/manifest.json": "c54be93d9206574532d9730a7d603f56acd6b66e67d44bbb43ee83c7208cc043",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s0__geometric/artifacts/result.json": "71b8ff968885f6be301d4eb0d69f58722d6c20afbf115d8d4763ee8a50a83f47",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s0__geometric/artifacts/quality_pairs.jsonl": "06dbb3c3ab9752dd700f14e0c9ea14d359bf000b40526ddf4cbb808871a6f84a",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s0__geometric/artifacts/graph_ready.json": "c9b2e539e93ee1fd26d453f7cfbf0b7eae4c43e0a07ac435a0c05074cf62391f",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s0__geometric/artifacts/bag/metadata.yaml": "44c4ad5ce1ef203ce1f525fcbb1485f50672bc027f0a8ae5c8ed8e4ed9d1187e",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s0__geometric/artifacts/bag/bag_0.db3.zstd": "54bff82e2be8e2651376b4ccb1df41f7aaebf341dfcdd0d0d5b3818b53691413",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s1__geometric/artifacts/module_one.csv": "2726cb02c15ee112c6c787a1bb16181595fb49552b65714d29c096c8ca797d38",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s1__geometric/artifacts/manifest.json": "560b5f3708610c4c2fa32f8ae5ab40d3425ece406af4665eb11a670da6295ecc",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s1__geometric/artifacts/result.json": "1b8ef10f2a86abf7b7494e6705e708fa44c95b64ae0262626bb832faf2e82d35",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s1__geometric/artifacts/quality_pairs.jsonl": "671bef677180427b6a453390a923c35e58d4cce7adc8dfa379736519954e2077",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s1__geometric/artifacts/graph_ready.json": "c516b73af337469e1390ba6b647caba0e2d53fccf163b5383cca021b891fe558",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s1__geometric/artifacts/bag/metadata.yaml": "e5d507e31adfc42544d783cd470d0bcbed01254af810b848e945aaf61dbc37f8",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s1__geometric/artifacts/bag/bag_0.db3.zstd": "c23098d987603eaa52dcc94c0ac0db0963bb6a92265940bb4a79a6f40e44a870",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s2__geometric/artifacts/module_one.csv": "6e4f5c4480834a9f99ff3b26af359d65da965b7f906ea5fc5b3ece573ef7eb1f",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s2__geometric/artifacts/manifest.json": "8196fb4858da6786ba243587a8fff6f1007602bc533f8b404c2c7660decd1792",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s2__geometric/artifacts/result.json": "b036e1d65cfb92cbaaa1ea450acda1c79b2dce354b4c4620a329d30b13cc1439",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s2__geometric/artifacts/quality_pairs.jsonl": "dd4470ff450d1c7da253b501e0d87c774e2834924ddebe99980cd5cbce346eee",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s2__geometric/artifacts/graph_ready.json": "f785f405017c11f7e7d51ab7df571913e4ccb2d1868180a8637458aaa425726d",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s2__geometric/artifacts/bag/metadata.yaml": "698eaf2bdaf16bb039d15fd57213534641028b538176d95c1b93db5ac14fb7b0",
+      "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_v2/runs/calibration__dev_rooms__visual__s2__geometric/artifacts/bag/bag_0.db3.zstd": "11b2570321b79fca3faaacfbc7dd3138749f9a8303799bbf2844d9b260613fbb"
+    },
+    "split": {
+      "train_seeds": [
+        0,
+        1
+      ],
+      "validation_seeds": [
+        2
+      ]
+    },
+    "optimizer": {
+      "optimizer": "L-BFGS-B",
+      "success": false,
+      "message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+      "iterations": 250,
+      "loss": 0.004912292556221494,
+      "random_seed": 20261031
+    },
+    "model_sha256": "ac0d84d20189dbf5757cd9b964f88d20290a0da304c8c6823489d248503f95de",
+    "runs": [
+      {
+        "run_id": "calibration__dev_asymmetric__combined__s0__geometric",
+        "split": "train",
+        "n": 1188,
+        "mlp_mse": 0.0025297127674704916,
+        "rule_mse": 0.03337449224512423
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__combined__s1__geometric",
+        "split": "train",
+        "n": 1206,
+        "mlp_mse": 0.0022742435173899777,
+        "rule_mse": 0.03534993577127474
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__combined__s2__geometric",
+        "split": "validation",
+        "n": 1146,
+        "mlp_mse": 0.002003980620352607,
+        "rule_mse": 0.03165209505883397
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__laser__s0__geometric",
+        "split": "train",
+        "n": 1170,
+        "mlp_mse": 0.0015393509358342927,
+        "rule_mse": 0.02347679843138907
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__laser__s1__geometric",
+        "split": "train",
+        "n": 1165,
+        "mlp_mse": 0.0027133905233755733,
+        "rule_mse": 0.023488678994171758
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__laser__s2__geometric",
+        "split": "validation",
+        "n": 1166,
+        "mlp_mse": 0.0015127259568061245,
+        "rule_mse": 0.024146277600124045
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__normal__s0__geometric",
+        "split": "train",
+        "n": 1181,
+        "mlp_mse": 0.002320915828738676,
+        "rule_mse": 0.0031807711450598493
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__normal__s1__geometric",
+        "split": "train",
+        "n": 1150,
+        "mlp_mse": 0.002609447381672555,
+        "rule_mse": 0.0065704293889167036
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__normal__s2__geometric",
+        "split": "validation",
+        "n": 1186,
+        "mlp_mse": 0.0025688157128784224,
+        "rule_mse": 0.0033334478075600993
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__visual__s0__geometric",
+        "split": "train",
+        "n": 1194,
+        "mlp_mse": 0.0018305743963842674,
+        "rule_mse": 0.003165733921376426
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__visual__s1__geometric",
+        "split": "train",
+        "n": 1200,
+        "mlp_mse": 0.002193973252992458,
+        "rule_mse": 0.004734753192190716
+      },
+      {
+        "run_id": "calibration__dev_asymmetric__visual__s2__geometric",
+        "split": "validation",
+        "n": 1194,
+        "mlp_mse": 0.002251843878838412,
+        "rule_mse": 0.004656864338666528
+      },
+      {
+        "run_id": "calibration__dev_rooms__combined__s0__geometric",
+        "split": "train",
+        "n": 1693,
+        "mlp_mse": 0.006689211504548445,
+        "rule_mse": 0.04702120904498205
+      },
+      {
+        "run_id": "calibration__dev_rooms__combined__s1__geometric",
+        "split": "train",
+        "n": 1615,
+        "mlp_mse": 0.0063600584277714745,
+        "rule_mse": 0.04943902720878499
+      },
+      {
+        "run_id": "calibration__dev_rooms__combined__s2__geometric",
+        "split": "validation",
+        "n": 1616,
+        "mlp_mse": 0.005698540416710127,
+        "rule_mse": 0.048056868724770455
+      },
+      {
+        "run_id": "calibration__dev_rooms__laser__s0__geometric",
+        "split": "train",
+        "n": 1643,
+        "mlp_mse": 0.00511608373813603,
+        "rule_mse": 0.019666457492475663
+      },
+      {
+        "run_id": "calibration__dev_rooms__laser__s1__geometric",
+        "split": "train",
+        "n": 1753,
+        "mlp_mse": 0.00633575140224684,
+        "rule_mse": 0.02306428735902488
+      },
+      {
+        "run_id": "calibration__dev_rooms__laser__s2__geometric",
+        "split": "validation",
+        "n": 1306,
+        "mlp_mse": 0.005891498822007487,
+        "rule_mse": 0.026966724419640636
+      },
+      {
+        "run_id": "calibration__dev_rooms__normal__s0__geometric",
+        "split": "train",
+        "n": 1539,
+        "mlp_mse": 0.0077832132084912345,
+        "rule_mse": 0.011562754157667651
+      },
+      {
+        "run_id": "calibration__dev_rooms__normal__s1__geometric",
+        "split": "train",
+        "n": 1539,
+        "mlp_mse": 0.0039091041079133545,
+        "rule_mse": 0.007098929395385988
+      },
+      {
+        "run_id": "calibration__dev_rooms__normal__s2__geometric",
+        "split": "validation",
+        "n": 1554,
+        "mlp_mse": 0.006546599739742554,
+        "rule_mse": 0.009704742371330368
+      },
+      {
+        "run_id": "calibration__dev_rooms__visual__s0__geometric",
+        "split": "train",
+        "n": 1535,
+        "mlp_mse": 0.005519132821497028,
+        "rule_mse": 0.013028422034776558
+      },
+      {
+        "run_id": "calibration__dev_rooms__visual__s1__geometric",
+        "split": "train",
+        "n": 1564,
+        "mlp_mse": 0.0046738888910070955,
+        "rule_mse": 0.011696288552250477
+      },
+      {
+        "run_id": "calibration__dev_rooms__visual__s2__geometric",
+        "split": "validation",
+        "n": 1550,
+        "mlp_mse": 0.005945262126019037,
+        "rule_mse": 0.011918523428660018
+      }
+    ],
+    "scope": "AMCL navigation quality scoring; no multimodal pose fusion",
+    "online_weights": "w_laser=1,w_visual=0 describe localizer inputs, not network attribution"
+  },
+  "dynamic_config": null,
+  "scenario": null,
+  "dynamic_recovery_policy": "after first pre-release action failure, wait for fixed release and reissue same goal once",
+  "seed_scope": "Gazebo --seed and sensor timestamp-indexed noise; AMCL random seed not exposed by stock Humble",
+  "initial_pose": [
+    -6.1,
+    -2.5,
+    0.05
+  ],
+  "initial_sigma_xy": 0.3,
+  "initial_sigma_yaw": 0.15,
+  "spawn_pose": [
+    -6.3,
+    -2.6,
+    0.0
+  ],
+  "frame_transform": {
+    "x": 0.0,
+    "y": 0.0,
+    "yaw": 0.0
+  },
+  "planned_waypoints": [
+    [
+      6.3,
+      2.6
+    ],
+    [
+      -6.3,
+      -2.6
+    ]
+  ],
+  "mission_time_limit_sec": 386.82842712474616,
+  "mission_wall_time_limit_sec": 1547.3137084989846,
+  "collision_definition": "conservative circular footprint intersects exact SDF static rectangles",
+  "metadata": {
+    "map_id": "test_ring",
+    "split": "test",
+    "bounds": [
+      -8,
+      8,
+      -6,
+      6
+    ],
+    "start": [
+      -6.3,
+      -2.6,
+      0.0
+    ],
+    "goal": [
+      6.3,
+      2.6
+    ],
+    "interior": [
+      [
+        -2.5,
+        2.5,
+        -2.0,
+        2.0
+      ],
+      [
+        -5.0,
+        -4.5,
+        0.0,
+        3.4
+      ],
+      [
+        4.4,
+        4.9,
+        -3.5,
+        0.0
+      ],
+      [
+        -1.3,
+        -0.7,
+        4.1,
+        4.7
+      ],
+      [
+        0.8,
+        1.4,
+        -4.7,
+        -4.1
+      ]
+    ],
+    "degradation": [
+      -3.5,
+      3.5,
+      -5.5,
+      -2.2
+    ],
+    "rectangles": [
+      [
+        -8,
+        -7.8,
+        -6,
+        6
+      ],
+      [
+        7.8,
+        8,
+        -6,
+        6
+      ],
+      [
+        -8,
+        8,
+        -6,
+        -5.8
+      ],
+      [
+        -8,
+        8,
+        5.8,
+        6
+      ],
+      [
+        -2.5,
+        2.5,
+        -2.0,
+        2.0
+      ],
+      [
+        -5.0,
+        -4.5,
+        0.0,
+        3.4
+      ],
+      [
+        4.4,
+        4.9,
+        -3.5,
+        0.0
+      ],
+      [
+        -1.3,
+        -0.7,
+        4.1,
+        4.7
+      ],
+      [
+        0.8,
+        1.4,
+        -4.7,
+        -4.1
+      ]
+    ],
+    "resolution": 0.1,
+    "width": 160,
+    "height": 120,
+    "quality_resolution": 0.2,
+    "quality_width": 80,
+    "quality_height": 60,
+    "origin": [
+      -8,
+      -6
+    ],
+    "world_to_map": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "robot_collision_radius": 0.31,
+    "mission_waypoints": [
+      [
+        6.3,
+        2.6
+      ],
+      [
+        -6.3,
+        -2.6
+      ]
+    ],
+    "reference_mission_length_m": 35.68284271247462,
+    "mission_time_limit_sec": 386.82842712474616,
+    "reference_path_parameters": {
+      "resolution": 0.1,
+      "robot_radius": 0.32,
+      "connectivity": 4,
+      "cell_clearance_margin_m": 0.07071067811865475,
+      "endpoint_connectors_included": true,
+      "continuous_shortest_path": false,
+      "reference_speed_mps": 0.4
+    },
+    "quality_values_preassigned": false,
+    "physics": {
+      "max_step_size_sec": 0.002,
+      "real_time_update_rate_hz": 2000,
+      "requested_real_time_factor": 4.0,
+      "sensor_rates_use_simulation_clock": true
+    }
+  },
+  "arguments": {
+    "map_id": "test_ring",
+    "condition": "normal",
+    "method": "nonlinear",
+    "phase": "test",
+    "seed": 100,
+    "scenario": null,
+    "fusion": "amcl_mlp",
+    "model_path": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/model_v1/amcl_quality.yaml",
+    "output": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/test_v1/runs/test__test_ring__normal__s100__nonlinear/artifacts",
+    "run_id": "test__test_ring__normal__s100__nonlinear",
+    "ros_domain": 86,
+    "gazebo_port": 11586,
+    "startup_timeout": 180.0,
+    "sim_timeout": null,
+    "wall_timeout": null,
+    "one_way": false,
+    "no_bag": false
+  },
+  "created_utc": "2026-10-31T16:39:37Z",
+  "software_environment": {
+    "os": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "cpu_count": 16,
+    "ros_distro": "humble",
+    "packages": [
+      "gazebo=11.10.2+dfsg-1",
+      "ros-humble-cv-bridge=3.2.1-1jammy.20251218.035952",
+      "ros-humble-nav2-amcl=1.1.20-1jammy.20260915.212107",
+      "ros-humble-navigation2=1.1.20-1jammy.20260916.003813"
+    ],
+    "package_query_returncode": 0
+  },
+  "provenance": {
+    "runner": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_benchmark/lib/python3.10/site-packages/quality_localization_benchmark/runner.py",
+      "runtime_sha256": "34f380e03ef9b6320b9d7344e08d046ada4b4b90154666f31ce92e7ea65273b5",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/runner.py",
+      "source_sha256": "34f380e03ef9b6320b9d7344e08d046ada4b4b90154666f31ce92e7ea65273b5",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "evaluation": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_benchmark/lib/python3.10/site-packages/quality_localization_benchmark/evaluation.py",
+      "runtime_sha256": "a36e670ee0766866b80824c06be7c20d824c927fbc8845824e84e0b053f6fcdc",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/evaluation.py",
+      "source_sha256": "a36e670ee0766866b80824c06be7c20d824c927fbc8845824e84e0b053f6fcdc",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "quality_coverage": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_benchmark/lib/python3.10/site-packages/quality_localization_benchmark/quality_coverage.py",
+      "runtime_sha256": "113cf5553b6ac72d2e52caaf8bd28f48bcdfaa72b4c3ca33cde063d7d3628637",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/quality_coverage.py",
+      "source_sha256": "113cf5553b6ac72d2e52caaf8bd28f48bcdfaa72b4c3ca33cde063d7d3628637",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "adapter": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_benchmark/lib/python3.10/site-packages/quality_localization_benchmark/localization_adapter.py",
+      "runtime_sha256": "20d93a931b525dab51ea7eca8a093d02b134a13e64aebe642610960d1da498f6",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/localization_adapter.py",
+      "source_sha256": "20d93a931b525dab51ea7eca8a093d02b134a13e64aebe642610960d1da498f6",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "sensor_bridge": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_benchmark/lib/python3.10/site-packages/quality_localization_benchmark/sensor_bridge.py",
+      "runtime_sha256": "4fdb4d982fe5db6d428a7a826c503e2b16e974f6ab9540c95b5b9041d55eaa49",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/sensor_bridge.py",
+      "source_sha256": "4fdb4d982fe5db6d428a7a826c503e2b16e974f6ab9540c95b5b9041d55eaa49",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "cost_model": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_aware_navigation/lib/python3.10/site-packages/quality_aware_navigation/model.py",
+      "runtime_sha256": "5d0f2004bc86e2c1f58ed7333ffa9e42855a985ec2e1f66bea69193fed026430",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_aware_navigation/quality_aware_navigation/model.py",
+      "source_sha256": "5d0f2004bc86e2c1f58ed7333ffa9e42855a985ec2e1f66bea69193fed026430",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "cost_node": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_aware_navigation/lib/python3.10/site-packages/quality_aware_navigation/ros_node.py",
+      "runtime_sha256": "9905d2c9f5793f5b473c01b7737adbcfdcb26d01df392e23742f30d6ec3db15f",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_aware_navigation/quality_aware_navigation/ros_node.py",
+      "source_sha256": "9905d2c9f5793f5b473c01b7737adbcfdcb26d01df392e23742f30d6ec3db15f",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "dynamics": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_benchmark/lib/python3.10/site-packages/quality_localization_benchmark/dynamics.py",
+      "runtime_sha256": "f6d50696c6d17d80e34ddfbbb10a318bf6668d7900fa99cca3b18a6a9de3ca07",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/dynamics.py",
+      "source_sha256": "f6d50696c6d17d80e34ddfbbb10a318bf6668d7900fa99cca3b18a6a9de3ca07",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "dynamic_evaluation": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_benchmark/lib/python3.10/site-packages/quality_localization_benchmark/dynamic_evaluation.py",
+      "runtime_sha256": "6b08b4382a2b95987fce4e427011c418fe77609b88746f3b49240f4166b375db",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/dynamic_evaluation.py",
+      "source_sha256": "6b08b4382a2b95987fce4e427011c418fe77609b88746f3b49240f4166b375db",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "calibration": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_benchmark/lib/python3.10/site-packages/quality_localization_benchmark/calibration.py",
+      "runtime_sha256": "a58575f542caeaa1a0b0c5ec81ddf1c066982d96150f8f2a33a2d3176914d1b7",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/calibration.py",
+      "source_sha256": "a58575f542caeaa1a0b0c5ec81ddf1c066982d96150f8f2a33a2d3176914d1b7",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "dynamic_evidence": {
+      "runtime_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_benchmark/lib/python3.10/site-packages/quality_localization_benchmark/dynamic_evidence.py",
+      "runtime_sha256": "8c5bc38eb7fba7d8520bebdffdbb5a6543af7e6913b29f73d998616410a41cab",
+      "source_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/dynamic_evidence.py",
+      "source_sha256": "8c5bc38eb7fba7d8520bebdffdbb5a6543af7e6913b29f73d998616410a41cab",
+      "installed": true,
+      "source_matches_runtime": true
+    },
+    "localization_quality_source": {
+      "config/quality_params.yaml": "753b2ac5ccde8e24b7e4a6a2f663587d04fdce90dab5509599c67b0b1f550bbd",
+      "include/localization_quality/amcl_quality_mlp.hpp": "f0bef939071e9af35acca74113c473895a67bdb0e7866a3c541eef923e266ee1",
+      "include/localization_quality/causal_sync.hpp": "a34924f54c2f0ff9bab404cbe8f90bb6b44d52c139e093828c818d35090bfe55",
+      "include/localization_quality/quality_core.hpp": "70d281d27ae93f7302db9d2a804dbced8a9d84d8641b950bbb697348301653d2",
+      "include/localization_quality/quality_statistics.hpp": "bba50b339a5ec0f99ef921b5524a17bb922c813b3c76d34f4bb7ada6c78e29d7",
+      "include/localization_quality/ros_parameters.hpp": "1b1cf53fe344d400110b5e809803960df2b718292f97f62141af5b4f9448a3e9",
+      "launch/real_machine.launch.py": "b3364cc15257cd63767e10cc0c5e8bc680aa6a83825843e942cdc94fd107f058",
+      "models/bootstrap_context_mlp.yaml": "30fc4d856fac9bfe6098f05a9edd1f7eba7ac90e35ab23b454c776e1b3202857",
+      "models/context_mlp_formal.yaml": "44b2df270c9e19aa4ea2045eb5fb41b7c5bc1fafb9cffc9fa27ecaab485603be",
+      "package.xml": "73c69282679bb13dcc0c4576c0d3e80e15a5af64b72d07228170b85950ad484c",
+      "scripts/build_training_dataset.py": "a714188229f46187e282cbbe2e87be09bde93077f77505c0331a4b814917c0b7",
+      "scripts/collect_sim_dataset.py": "e1a8ab20227d99748075a661553300eee486928dc4b3fb1b6dede9cd9065bd35",
+      "scripts/compare_offline_realtime.py": "218657d3a908cc8e63df32050d6329dfb9b6f58f2d203ab3fd348ba097ccd37d",
+      "scripts/create_hash_manifest.py": "e85bb70c068d34d9c3f8cd1bd0e1925179633da95e6449135a33c4458df4bf04",
+      "scripts/evaluate_ablations.py": "fc999ee7ea7ebaea9a0f5795bb4e343cf7edda38289987277b4c90621b8bd865",
+      "scripts/extract_training_rows.py": "11430082da1dcbddb1cf042bef5a05ed47fbb07d4af5457df3e8d23547ff2b16",
+      "scripts/generate_bootstrap_training_data.py": "d52d05c4b8d15408fe114c363bfa809aac7ce39cee50684ccfc4316ecc5b981a",
+      "scripts/generate_formal_quality_maps.py": "2450dc0278c2639aa51b997a101a49a468ed9254fc20f70dddb9f8fdf1dcd834",
+      "scripts/generate_quality_grid.py": "f84782373ff15e2dc3fcb8d3e563d572c0f04f1377a94e57ce4349e53155c267",
+      "scripts/generate_quality_map.py": "e25f5c8c4b599beb50a346142fd494e2ac93b8320b8bc0d7862a5381c0554eec",
+      "scripts/generate_sim_worlds.py": "1874d207c7b08fedff6091f1afe02a745c497ca4d12c22816dee73f2585f46ea",
+      "scripts/prepare_dataset.py": "bcc21bd222802ae92a804f5582a714587a7c8f2826236679dc0750d5c3782310",
+      "scripts/simulation_localization_proxy.py": "5409747af43da82dd41a69153b5d80cbe7912ddacce79bffff5b4755ce5e22ff",
+      "scripts/simulation_route_driver.py": "f72595b949e4075639255f6d7120db5a03e4e4ee2e9c914cc856e08290581673",
+      "scripts/simulation_sensor_pipeline.py": "7cc7cfde431ff03af95e4f8d2976620289aa93fc22ddf274efdde78dc36cf122",
+      "scripts/summarize_formal_dataset.py": "b811dd719aa276e4c5a45857005a9b11deb301f93e312b07a06db60178913584",
+      "scripts/summarize_real_bag_smoke.py": "cfa1900d6fad4ce716f06cdf9a2d8caefb6a2dc9d0760ab5b973d3e49d544331",
+      "scripts/train_context_mlp.py": "4da4aa39ddc97ba5ce45ee8fd28581bb5fb0331047e4964e918bcdaf2da81248",
+      "scripts/validate_module_one.py": "7bb33673498e90104926e569c6af090482e047b9e0fa4e9cfa1508ea370533ec",
+      "scripts/validate_quality_map_collection.py": "cce8dc2dada70f918fdd100578628d0f1c69bf6f21dd4fb243cd03274e616fef",
+      "scripts/validate_results.py": "da0837410f1d94f51ff865cb23a3201c50acd71578387b4706f59ab302bfc26c",
+      "simulation/launch/simulation.launch.py": "004d72d79020226a150d1e903df0558ee05ba238ecdd19e9fffb85276a39199b",
+      "src/offline_evaluator.cpp": "f479f7d43a8bc0bcf6c3ac32631d64e53cc513bd7febbeb12957ba83fda5c93c",
+      "src/quality_advanced.cpp": "f3edf58951ed816d790db2ff0fddefc0957fbd631a48e824defcc001238f1348",
+      "src/quality_core.cpp": "5b318f65cd17da920e56249fe4b8a34ce86fd89e377ed9edb17841028ef53045",
+      "src/realtime_evaluator.cpp": "c57d957cd9bf25cfb091c82fce55e8222ab77a8d85513b2107bc57a997505f9c",
+      "test/data/test_context_mlp.yaml": "9d8c59065eb0f7b8627d79954c3aeb5fe8bb8626217a5078054524688eaf6bd4",
+      "test/test_advanced.cpp": "a9321ac51279710d4ef344db7d752139b7f0c686944c49931c6c4a694e7eacb7",
+      "test/test_amcl_quality_mlp.cpp": "252d79e508659bed9bfc0db54e337518a4ddb4d18ced38bced6fe6df58c50a53",
+      "test/test_causal_sync.cpp": "16fb2eef036d4fdf6b78592feedbf271e124ac13fb4ddc6fb1c9a4f3aa10b72f",
+      "test/test_python_pipeline.py": "f34fc5d10f0895f015079cfc3f68d5e815c69567f114d412c695c0ac3e670a3c",
+      "test/test_quality_core.cpp": "493875670ffae645b82d330d199ab77a27e4662c1e2aa5cc5e473d93ea1882a9",
+      "test/test_quality_statistics.cpp": "6c69d13913b9f6abde563f249fb8d63187222686c19616d472164f1bd7aa4be0"
+    },
+    "localization_quality_installed": {
+      "include/localization_quality/amcl_quality_mlp.hpp": "f0bef939071e9af35acca74113c473895a67bdb0e7866a3c541eef923e266ee1",
+      "include/localization_quality/causal_sync.hpp": "a34924f54c2f0ff9bab404cbe8f90bb6b44d52c139e093828c818d35090bfe55",
+      "include/localization_quality/quality_core.hpp": "70d281d27ae93f7302db9d2a804dbced8a9d84d8641b950bbb697348301653d2",
+      "include/localization_quality/quality_statistics.hpp": "bba50b339a5ec0f99ef921b5524a17bb922c813b3c76d34f4bb7ada6c78e29d7",
+      "include/localization_quality/ros_parameters.hpp": "1b1cf53fe344d400110b5e809803960df2b718292f97f62141af5b4f9448a3e9",
+      "lib/localization_quality/build_training_dataset.py": "a714188229f46187e282cbbe2e87be09bde93077f77505c0331a4b814917c0b7",
+      "lib/localization_quality/collect_sim_dataset.py": "e1a8ab20227d99748075a661553300eee486928dc4b3fb1b6dede9cd9065bd35",
+      "lib/localization_quality/compare_offline_realtime.py": "218657d3a908cc8e63df32050d6329dfb9b6f58f2d203ab3fd348ba097ccd37d",
+      "lib/localization_quality/create_hash_manifest.py": "e85bb70c068d34d9c3f8cd1bd0e1925179633da95e6449135a33c4458df4bf04",
+      "lib/localization_quality/evaluate_ablations.py": "fc999ee7ea7ebaea9a0f5795bb4e343cf7edda38289987277b4c90621b8bd865",
+      "lib/localization_quality/extract_training_rows.py": "11430082da1dcbddb1cf042bef5a05ed47fbb07d4af5457df3e8d23547ff2b16",
+      "lib/localization_quality/generate_bootstrap_training_data.py": "d52d05c4b8d15408fe114c363bfa809aac7ce39cee50684ccfc4316ecc5b981a",
+      "lib/localization_quality/generate_formal_quality_maps.py": "2450dc0278c2639aa51b997a101a49a468ed9254fc20f70dddb9f8fdf1dcd834",
+      "lib/localization_quality/generate_quality_grid.py": "f84782373ff15e2dc3fcb8d3e563d572c0f04f1377a94e57ce4349e53155c267",
+      "lib/localization_quality/generate_quality_map.py": "e25f5c8c4b599beb50a346142fd494e2ac93b8320b8bc0d7862a5381c0554eec",
+      "lib/localization_quality/generate_sim_worlds.py": "1874d207c7b08fedff6091f1afe02a745c497ca4d12c22816dee73f2585f46ea",
+      "lib/localization_quality/prepare_dataset.py": "bcc21bd222802ae92a804f5582a714587a7c8f2826236679dc0750d5c3782310",
+      "lib/localization_quality/simulation_localization_proxy.py": "5409747af43da82dd41a69153b5d80cbe7912ddacce79bffff5b4755ce5e22ff",
+      "lib/localization_quality/simulation_route_driver.py": "f72595b949e4075639255f6d7120db5a03e4e4ee2e9c914cc856e08290581673",
+      "lib/localization_quality/simulation_sensor_pipeline.py": "7cc7cfde431ff03af95e4f8d2976620289aa93fc22ddf274efdde78dc36cf122",
+      "lib/localization_quality/summarize_formal_dataset.py": "b811dd719aa276e4c5a45857005a9b11deb301f93e312b07a06db60178913584",
+      "lib/localization_quality/summarize_real_bag_smoke.py": "cfa1900d6fad4ce716f06cdf9a2d8caefb6a2dc9d0760ab5b973d3e49d544331",
+      "lib/localization_quality/train_context_mlp.py": "4da4aa39ddc97ba5ce45ee8fd28581bb5fb0331047e4964e918bcdaf2da81248",
+      "lib/localization_quality/validate_module_one.py": "7bb33673498e90104926e569c6af090482e047b9e0fa4e9cfa1508ea370533ec",
+      "lib/localization_quality/validate_quality_map_collection.py": "cce8dc2dada70f918fdd100578628d0f1c69bf6f21dd4fb243cd03274e616fef",
+      "lib/localization_quality/validate_results.py": "da0837410f1d94f51ff865cb23a3201c50acd71578387b4706f59ab302bfc26c",
+      "share/localization_quality/config/quality_params.yaml": "753b2ac5ccde8e24b7e4a6a2f663587d04fdce90dab5509599c67b0b1f550bbd",
+      "share/localization_quality/launch/real_machine.launch.py": "b3364cc15257cd63767e10cc0c5e8bc680aa6a83825843e942cdc94fd107f058",
+      "share/localization_quality/launch/simulation.launch.py": "004d72d79020226a150d1e903df0558ee05ba238ecdd19e9fffb85276a39199b",
+      "share/localization_quality/models/bootstrap_context_mlp.yaml": "30fc4d856fac9bfe6098f05a9edd1f7eba7ac90e35ab23b454c776e1b3202857",
+      "share/localization_quality/models/context_mlp_formal.yaml": "44b2df270c9e19aa4ea2045eb5fb41b7c5bc1fafb9cffc9fa27ecaab485603be",
+      "share/localization_quality/package.xml": "73c69282679bb13dcc0c4576c0d3e80e15a5af64b72d07228170b85950ad484c"
+    },
+    "quality_nav2_layer_source": {
+      "include/quality_nav2_layer/cost_semantics.hpp": "34f7f03a303c5a64d5a9916668f7a3895110349a9e44bd5859fb8b77a6ec26a3",
+      "include/quality_nav2_layer/quality_cost_layer.hpp": "e2049f697e7d7258fd73923bd70c1511a3f1075000c20e9790f66c5d7288dcf7",
+      "package.xml": "ebf2b2fd4ac8b920e04c189abddf74851e0a81c6cadcb975a8353005f1394efb",
+      "quality_layer_plugins.xml": "7829c9916c01d8a7ab435cea4fe5593534fb95e15aee1c096b9d65b1996b08c3",
+      "src/quality_cost_layer.cpp": "e35e3ddbcd7529b7442984e182abd355d2bfb35831aa71277802106eb1cb526e",
+      "test/test_cost_semantics.cpp": "06dadd6842d4c1cdf3ad353116f330c245875feeb349f4e8c527da3706155278"
+    },
+    "quality_nav2_layer_installed": {
+      "include/quality_nav2_layer/cost_semantics.hpp": "34f7f03a303c5a64d5a9916668f7a3895110349a9e44bd5859fb8b77a6ec26a3",
+      "include/quality_nav2_layer/quality_cost_layer.hpp": "e2049f697e7d7258fd73923bd70c1511a3f1075000c20e9790f66c5d7288dcf7",
+      "lib/libquality_nav2_layer.so": "1ad4c14b4688c68c47c0ee600f9379f665ce642e858c3d3c176f483be94ce919",
+      "share/quality_nav2_layer/package.xml": "ebf2b2fd4ac8b920e04c189abddf74851e0a81c6cadcb975a8353005f1394efb",
+      "share/quality_nav2_layer/quality_layer_plugins.xml": "7829c9916c01d8a7ab435cea4fe5593534fb95e15aee1c096b9d65b1996b08c3"
+    },
+    "quality_localization_audit_source": {
+      "package.xml": "1bd9c42fcc43a7b59703d4f33ea766cf0e5d0aa761ab1c873e326a27d854e28f",
+      "src/tf_authority_audit.cpp": "e556d781faa7e46e75f1315b009ca3512c3b9fcc3e03b82e57b6ccc11d9f69d1"
+    },
+    "quality_localization_audit_installed": {
+      "share/quality_localization_audit/package.xml": "1bd9c42fcc43a7b59703d4f33ea766cf0e5d0aa761ab1c873e326a27d854e28f"
+    },
+    "module_one_executable": {
+      "path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/localization_quality/lib/localization_quality/realtime_evaluator",
+      "sha256": "29c61a99cd09430aa4da7c581ca98b99f0fc6fc82083b6433092001a38f4eea8"
+    },
+    "tf_audit_executable": {
+      "path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_audit/lib/quality_localization_audit/tf_authority_audit",
+      "sha256": "16057d3500c2428098d2c38776e5c8009c89e1134042ad81da7e85c9f3ccb4c3"
+    }
+  },
+  "inputs_sha256": {
+    "worlds/test_ring/world.sdf": "852e4f2d76a81d14321b59321f8ce33f0c205f2e06a1d11083e4ecc04af08c65",
+    "worlds/test_ring/map.pgm": "d7e3b1bc6a0a7066a6a00bf0a3dc480be7fc0a0ffd4ce2113af901d738dc62d0",
+    "worlds/test_ring/map.yaml": "9b9cdf6b9831143d766ec3a0fad7ad18fcc7001e9fe0fd79f2dcd089d3441e0d",
+    "worlds/test_ring/metadata.json": "2528476bdd0bd7ea8f0583ff365c089132ca48439b4f1ce160910a2d0779b48c",
+    "worlds/test_ring/normal.json": "9787a6442ace6ed55858957f2960ac2bb1be5741d949797cb7f921fc6a44ef3a",
+    "robot/research_robot.urdf.xacro": "020623e5d7a0c6b3773e0034ec1342aeeddae032952fd5759ea872b12567a321",
+    "config/nav2_localization.yaml": "aca2eca6fc7c536d0c802b7a9ed95986f8972cee05c2d2b04dab4f58d547394e",
+    "launch/benchmark.launch.py": "8d2f46d0020f650256c762a6ed4449bec2aebaaf3a0db8f25be82b253f59170c",
+    "config/recording_qos.yaml": "945ed9b52efb00c76e208962e338dde33038dd4e481a7597a20e586b061a79c6"
+  }
+}

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="22" failures="0" disabled="0" errors="0" time="0.055" timestamp="2026-10-31T23:30:56" name="AllTests">
+  <testsuite name="LaserQuality" tests="2" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-10-31T23:30:56">
+    <testcase name="ScoresHealthyAndInvalidScans" status="run" result="completed" time="0.001" timestamp="2026-10-31T23:30:56" classname="localization_quality.LaserQuality" />
+    <testcase name="DetectsRawOcclusionInjection" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.LaserQuality" />
+  </testsuite>
+  <testsuite name="VisualQuality" tests="1" failures="0" disabled="0" errors="0" time="0.016" timestamp="2026-10-31T23:30:56">
+    <testcase name="SeparatesTexturedAndDarkImages" status="run" result="completed" time="0.016" timestamp="2026-10-31T23:30:56" classname="localization_quality.VisualQuality" />
+  </testsuite>
+  <testsuite name="AdaptiveFusion" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-10-31T23:30:56">
+    <testcase name="HandlesNormalSingleFailureAndDoubleFailure" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.AdaptiveFusion" />
+  </testsuite>
+  <testsuite name="Configuration" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-10-31T23:30:56">
+    <testcase name="RejectsUnsafeThresholds" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.Configuration" />
+  </testsuite>
+  <testsuite name="AdvancedVisualQuality" tests="2" failures="0" disabled="0" errors="0" time="0.036" timestamp="2026-10-31T23:30:56">
+    <testcase name="ExposureEdgesAndTemporalFeaturesAreBounded" status="run" result="completed" time="0.003" timestamp="2026-10-31T23:30:56" classname="localization_quality.AdvancedVisualQuality" />
+    <testcase name="CompressedImageHandlesValidAndInvalidPayloads" status="run" result="completed" time="0.033" timestamp="2026-10-31T23:30:56" classname="localization_quality.AdvancedVisualQuality" />
+  </testsuite>
+  <testsuite name="AdvancedLaserQuality" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-10-31T23:30:56">
+    <testcase name="ScanGeometryAndPointCloudHandleInvalidData" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.AdvancedLaserQuality" />
+  </testsuite>
+  <testsuite name="ContextModel" tests="3" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-10-31T23:30:56">
+    <testcase name="LoadsAndChangesWeightsWithContext" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.ContextModel" />
+    <testcase name="NumPyExportedBootstrapModelLoadsInCpp" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.ContextModel" />
+    <testcase name="FormalNineFeatureCalibrationUsesTrackingStatus" status="run" result="completed" time="0.001" timestamp="2026-10-31T23:30:56" classname="localization_quality.ContextModel" />
+  </testsuite>
+  <testsuite name="EnvironmentContext" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-10-31T23:30:56">
+    <testcase name="ProbabilitiesLightingAndGeometryAreExplicit" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.EnvironmentContext" />
+  </testsuite>
+  <testsuite name="Supervision" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-10-31T23:30:56">
+    <testcase name="LabelsAndOracleWeightsAreNormalized" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.Supervision" />
+  </testsuite>
+  <testsuite name="QualityGrid" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-10-31T23:30:56">
+    <testcase name="MeanVarianceConfidenceAndUnknownAreCorrect" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.QualityGrid" />
+  </testsuite>
+  <testsuite name="SafetyFusion" tests="4" failures="0" disabled="0" errors="0" time="0" timestamp="2026-10-31T23:30:56">
+    <testcase name="MissingModelUsesExplicitFallback" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.SafetyFusion" />
+    <testcase name="HysteresisRecoveryAndInvalidInputAreImmediate" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.SafetyFusion" />
+    <testcase name="FormalModelMarksSafetyOverrideAndBothDegraded" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.SafetyFusion" />
+    <testcase name="HardwareDomainGuardRecoversHealthyVisualEvidence" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.SafetyFusion" />
+  </testsuite>
+  <testsuite name="CausalSync" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-10-31T23:30:56">
+    <testcase name="NeverUsesFutureSamplesAndBoundsQueue" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.CausalSync" />
+  </testsuite>
+  <testsuite name="AmclQualityMlp" tests="3" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-10-31T23:30:56">
+    <testcase name="KnownNumericInferenceAndInvalidInputs" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.AmclQualityMlp" />
+    <testcase name="VisualDegradationIsNotAnAmclFailureOverride" status="run" result="completed" time="0.001" timestamp="2026-10-31T23:30:56" classname="localization_quality.AmclQualityMlp" />
+    <testcase name="MissingModelFailsInsteadOfUsingHistoricalProxy" status="run" result="completed" time="0" timestamp="2026-10-31T23:30:56" classname="localization_quality.AmclQualityMlp" />
+  </testsuite>
+</testsuites>

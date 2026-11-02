@@ -310,7 +310,7 @@ def create_node():
                     Odometry, values['truth_topic'], self.on_truth, qos_profile_sensor_data))
             self.steady_clock = Clock(clock_type=ClockType.STEADY_TIME)
             self.drain_timer = self.create_timer(0.05, self.drain, clock=self.steady_clock)
-            self.diag_timer = self.create_timer(0.5, self.diagnostics, clock=self.steady_clock)
+            self.diag_timer = self.create_timer(0.1, self.diagnostics, clock=self.steady_clock)
             self.get_logger().info('Sensor bridge: measurement generation only; no truth/zone labels in output')
 
         def start_events(self, request, response):

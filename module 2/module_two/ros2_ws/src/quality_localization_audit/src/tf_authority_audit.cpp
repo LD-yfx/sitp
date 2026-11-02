@@ -54,7 +54,7 @@ public:
       "/tf", rclcpp::QoS(100).best_effort(), callback);
     fixed_ = create_subscription<tf2_msgs::msg::TFMessage>(
       "/tf_static", rclcpp::QoS(100).reliable().transient_local(), callback);
-    timer_ = create_wall_timer(std::chrono::milliseconds(500), [this]() {publish();});
+    timer_ = create_wall_timer(std::chrono::milliseconds(100), [this]() {publish();});
   }
 
 private:

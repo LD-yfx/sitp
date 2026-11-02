@@ -19,4 +19,6 @@ setup(name=name, version='0.2.0', packages=[name], data_files=data,
           'benchmark_runner = quality_localization_benchmark.runner:main',
           'benchmark_campaign = quality_localization_benchmark.campaign:main',
           'benchmark_plot = quality_localization_benchmark.render_trial:main',
+          'benchmark_events = quality_localization_benchmark.dynamics:main',
+          'benchmark_calibrate = quality_localization_benchmark.calibration:main',
       ]})

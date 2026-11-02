@@ -1,0 +1,52 @@
+{
+  "scope": "owned live ROS domains 85/86; only executable/library paths and non-secret domain selector collected",
+  "processes": [
+    {
+      "pid": 74489,
+      "name": "tf_authority_au",
+      "ros_domain": 86,
+      "actual_executable": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_audit/lib/quality_localization_audit/tf_authority_audit",
+      "executable_sha256": "16057d3500c2428098d2c38776e5c8009c89e1134042ad81da7e85c9f3ccb4c3",
+      "actual_mapped_libraries": {}
+    },
+    {
+      "pid": 74491,
+      "name": "gzserver",
+      "ros_domain": 86,
+      "actual_executable": "/usr/bin/gzserver-11.10.2",
+      "executable_sha256": "689e61236ef90aeb17099bd9cab70280bc457d18fd3bf37a32b9bae77b1bf9d8",
+      "actual_mapped_libraries": {
+        "/opt/ros/humble/lib/libgazebo_ros_p3d.so": "1d2c4a72daa96adc9ed628b9f5227537e9d8e78aca5724360b844846232cabc0",
+        "/opt/ros/humble/lib/libgazebo_ros_diff_drive.so": "b698b681cd173e4cd67a16955001361c11e0f98105efb0f66570b8bd5373205e",
+        "/opt/ros/humble/lib/libgazebo_ros_ray_sensor.so": "52b42babd89f13e37618722e3d28c5ded03a4ecbd28ff85202a7b0b92d2eaac1",
+        "/opt/ros/humble/lib/libgazebo_ros_camera.so": "5b021643862c13839af0e986864bb7f4133a4df1f1d32a0af96fdc2000dbfd5b"
+      }
+    },
+    {
+      "pid": 74501,
+      "name": "amcl",
+      "ros_domain": 86,
+      "actual_executable": "/opt/ros/humble/lib/nav2_amcl/amcl",
+      "executable_sha256": "25f9af1c2212f0540be50031a42c703189c74dae954b641923313d619de6ab9b",
+      "actual_mapped_libraries": {}
+    },
+    {
+      "pid": 74505,
+      "name": "realtime_evalua",
+      "ros_domain": 86,
+      "actual_executable": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/localization_quality/lib/localization_quality/realtime_evaluator",
+      "executable_sha256": "29c61a99cd09430aa4da7c581ca98b99f0fc6fc82083b6433092001a38f4eea8",
+      "actual_mapped_libraries": {}
+    },
+    {
+      "pid": 74512,
+      "name": "planner_server",
+      "ros_domain": 86,
+      "actual_executable": "/opt/ros/humble/lib/nav2_planner/planner_server",
+      "executable_sha256": "cf15e259c96ec1ecb20edd3b660c6c866563c77b5ffb8ea0863e15d130c49ad1",
+      "actual_mapped_libraries": {
+        "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_nav2_layer/lib/libquality_nav2_layer.so": "1ad4c14b4688c68c47c0ee600f9379f665ce642e858c3d3c176f483be94ce919"
+      }
+    }
+  ]
+}

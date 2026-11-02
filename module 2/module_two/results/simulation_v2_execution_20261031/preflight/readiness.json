@@ -1,0 +1,50 @@
+{
+  "sockets": [
+    {
+      "type": 1,
+      "ok": true
+    },
+    {
+      "type": 2,
+      "ok": true
+    }
+  ],
+  "packages": {
+    "nav2_amcl": {
+      "installed": true,
+      "version": "1.1.20-1jammy.20260915.212107"
+    },
+    "nav2_costmap_2d": {
+      "installed": true,
+      "version": "1.1.20-1jammy.20260915.225814"
+    },
+    "nav2_bringup": {
+      "installed": true,
+      "version": "1.1.20-1jammy.20260916.005516"
+    },
+    "gazebo_ros": {
+      "installed": true,
+      "version": "3.9.0-1jammy.20260605.154012"
+    },
+    "cv_bridge": {
+      "installed": true,
+      "version": "3.2.1-1jammy.20251218.035952"
+    }
+  },
+  "modules": {
+    "pytest": true,
+    "numpy": true,
+    "scipy": true,
+    "cv2": true,
+    "matplotlib": true,
+    "rclpy": true
+  },
+  "executables": {
+    "colcon": "/usr/bin/colcon",
+    "gzserver": "/usr/bin/gzserver",
+    "xacro": "/opt/ros/humble/bin/xacro"
+  },
+  "ready": true,
+  "disk_free_bytes": 150517088256,
+  "interpretation": "A zero rclpy.init/create_node exit does not verify DDS transport or peer communication."
+}

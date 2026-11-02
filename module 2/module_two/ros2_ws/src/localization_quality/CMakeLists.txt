@@ -128,6 +128,7 @@ if(BUILD_TESTING)
     test/test_quality_core.cpp
     test/test_advanced.cpp
     test/test_causal_sync.cpp
+    test/test_amcl_quality_mlp.cpp
   )
   target_link_libraries(test_quality_core localization_quality_core)
   target_include_directories(test_quality_core PRIVATE ${OpenCV_INCLUDE_DIRS})

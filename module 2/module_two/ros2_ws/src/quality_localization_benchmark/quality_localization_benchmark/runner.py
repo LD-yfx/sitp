@@ -16,12 +16,16 @@ import signal
 import subprocess
 import time
 import traceback
+from array import array
 
 from .evaluation import evaluate_episode, summarize_quality_relation
 from .quality_coverage import summarize_quality_coverage
+from .dynamics import make_dynamic_config, make_development_config, SCENARIOS
+from .dynamic_evaluation import summarize_dynamic_episode
+from .dynamic_evidence import sensor_effect, route_evidence
 
 
-METHODS = ('geometric', 'linear', 'full', 'no_variance', 'no_count', 'no_age')
+METHODS = ('geometric', 'linear', 'nonlinear', 'full', 'no_variance', 'no_count', 'no_age', 'full_rule')
 PASSTHROUGH_COUNTERS = ('truth_missing_passthrough', 'queue_overflow_passthrough',
                         'measurement_error_passthrough', 'invalid_stamp_passthrough',
                         'clock_rewinds')
@@ -34,7 +38,7 @@ BAG_TOPICS = ['/clock', '/sim/scan', '/front_camera/image_raw',
               '/benchmark/sensor_bridge/diagnostics', '/localization/adapter_diagnostics',
               '/localization_quality/diagnostics', '/localization_quality/metrics',
               '/localization_quality/navigation_cost', '/global_costmap/costmap_raw',
-              '/benchmark/tf_authorities']
+              '/benchmark/tf_authorities', '/benchmark/events']
 
 
 def sha256(path):
@@ -165,6 +169,10 @@ def source_provenance(share):
         'sensor_bridge': ('quality_localization_benchmark.sensor_bridge', 'quality_localization_benchmark/quality_localization_benchmark/sensor_bridge.py'),
         'cost_model': ('quality_aware_navigation.model', 'quality_aware_navigation/quality_aware_navigation/model.py'),
         'cost_node': ('quality_aware_navigation.ros_node', 'quality_aware_navigation/quality_aware_navigation/ros_node.py'),
+        'dynamics': ('quality_localization_benchmark.dynamics', 'quality_localization_benchmark/quality_localization_benchmark/dynamics.py'),
+        'dynamic_evaluation': ('quality_localization_benchmark.dynamic_evaluation', 'quality_localization_benchmark/quality_localization_benchmark/dynamic_evaluation.py'),
+        'calibration': ('quality_localization_benchmark.calibration', 'quality_localization_benchmark/quality_localization_benchmark/calibration.py'),
+        'dynamic_evidence': ('quality_localization_benchmark.dynamic_evidence', 'quality_localization_benchmark/quality_localization_benchmark/dynamic_evidence.py'),
     }
     for name, (module, relative) in modules.items():
         installed = Path(importlib.import_module(module).__file__).resolve()
@@ -213,6 +221,7 @@ def create_recorder(output, metadata):
     from nav_msgs.msg import Odometry, Path as RosPath
     from sensor_msgs.msg import Image, LaserScan
     from std_msgs.msg import String
+    from std_srvs.srv import Trigger
     from quality_navigation_msgs.msg import QualityGrid
 
     class Recorder(Node):
@@ -234,6 +243,9 @@ def create_recorder(output, metadata):
             self.in_collision = False
             self.physics_invalid_count = 0
             self.last_sensor_log = {}
+            self.event_state = None
+            self.sensor_pairs = {}
+            self.last_pair_log = {}
             self.action = ActionClient(self, NavigateToPose, '/navigate_to_pose')
             pose_qos = QoSProfile(depth=4096, reliability=ReliabilityPolicy.RELIABLE)
             for topic, name in (('/localization/estimated_odom', 'estimates'),
@@ -243,6 +255,13 @@ def create_recorder(output, metadata):
             self.create_subscription(RosPath, '/plan', self.path, 10)
             self.create_subscription(LaserScan, '/scan', self.scan, qos_profile_sensor_data)
             self.create_subscription(Image, '/camera/image_raw', self.image, qos_profile_sensor_data)
+            for topic, kind, side, message_type in (
+                    ('/sim/scan', 'scan', 'raw', LaserScan),
+                    ('/scan', 'scan', 'output', LaserScan),
+                    ('/front_camera/image_raw', 'image', 'raw', Image),
+                    ('/camera/image_raw', 'image', 'output', Image)):
+                self.create_subscription(message_type, topic,
+                    lambda msg, k=kind, s=side: self.sensor_pair(msg, k, s), qos_profile_sensor_data)
             self.create_subscription(QualityGrid, '/localization_quality/quality_stats', self.quality, 10)
             for topic in ('/quality_navigation/diagnostics', '/benchmark/sensor_bridge/diagnostics',
                           '/localization/adapter_diagnostics', '/localization_quality/diagnostics'):
@@ -250,6 +269,10 @@ def create_recorder(output, metadata):
             # Humble rclpy's executor discards publisher MessageInfo. The C++
             # helper obtains real publisher GIDs; never infer owners from frames.
             self.create_subscription(String, '/benchmark/tf_authorities', self.tf_audit, 10)
+            self.create_subscription(String, '/benchmark/events', self.dynamic_event,
+                QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                           durability=DurabilityPolicy.TRANSIENT_LOCAL))
+            self.events_client = self.create_client(Trigger, '/benchmark/events/start')
             self.ready_client = self.create_client(GetState, '/bt_navigator/get_state')
 
         def now_seconds(self):
@@ -285,6 +308,34 @@ def create_recorder(output, metadata):
         def command(self, msg):
             self.counts['commands'] += 1
             self.log('commands', dict(t=self.now_seconds(), vx=msg.linear.x, wz=msg.angular.z))
+
+        def dynamic_event(self, msg):
+            self.event_state = json.loads(msg.data)
+            self.log('dynamic_events', dict(received_ros=self.now_seconds(), **self.event_state))
+
+        def start_events(self):
+            if not self.events_client.wait_for_service(timeout_sec=10.):
+                raise TimeoutError('dynamic event start service unavailable')
+            response = self.future(self.events_client.call_async(Trigger.Request()), 10.)
+            if not response.success:
+                raise RuntimeError('dynamic event start failed: '+response.message)
+            return json.loads(response.message)
+
+        def sensor_pair(self, msg, kind, side):
+            # Pair exact SOURCE stamps; source frames remain fully saved in bag.
+            t = stamp_seconds(msg.header.stamp)
+            key = (kind, msg.header.stamp.sec, msg.header.stamp.nanosec)
+            payload = bytes(msg.data) if kind == 'image' else array('f', msg.ranges).tobytes()
+            entry = self.sensor_pairs.setdefault(key, {})
+            entry[side] = hashlib.sha256(payload).hexdigest()
+            if 'raw' in entry and 'output' in entry:
+                if t-self.last_pair_log.get(kind, -100.) >= .5:
+                    self.log('sensor_pairs', dict(kind=kind, t=t, raw_sha256=entry['raw'],
+                        output_sha256=entry['output'], changed=entry['raw'] != entry['output']))
+                    self.last_pair_log[kind] = t
+                del self.sensor_pairs[key]
+            while len(self.sensor_pairs) > 512:
+                del self.sensor_pairs[next(iter(self.sensor_pairs))]
 
         def path(self, msg):
             self.counts['plans'] += 1
@@ -350,6 +401,12 @@ def create_recorder(output, metadata):
             while time.monotonic() < end:
                 rclpy.spin_once(self, timeout_sec=min(.05, max(0., end-time.monotonic())))
 
+        def spin_source(self, seconds, wall_limit=10.):
+            start = self.now_seconds()
+            deadline = time.monotonic()+wall_limit
+            while self.now_seconds()-start < seconds and time.monotonic() < deadline:
+                self.spin(.01)
+
         def future(self, future, timeout=15.):
             end = time.monotonic()+timeout
             while not future.done() and time.monotonic() < end:
@@ -373,7 +430,7 @@ def create_recorder(output, metadata):
                         and self.action.server_is_ready() and self.ready_client.service_is_ready()):
                     state = self.future(self.ready_client.call_async(GetState.Request()), 5.)
                     if state.current_state.id == 3:
-                        self.spin(2.)
+                        self.spin_source(2.)
                         return
             raise TimeoutError('startup_timeout_no_independent_navigation_chain')
 
@@ -399,11 +456,41 @@ def create_recorder(output, metadata):
                 if not client.wait_for_service(timeout_sec=5.):
                     raise TimeoutError('global costmap parameter service unavailable')
                 request = GetParameters.Request()
-                request.names = ['quality_layer.enabled', 'plugins', 'robot_radius']
+                request.names = ['quality_layer.enabled', 'plugins', 'robot_radius',
+                                 'quality_layer.plugin', 'quality_layer.topic']
                 response = self.future(client.call_async(request), 5.)
-                enabled, plugins, radius = response.values
+                enabled, plugins, radius, plugin, topic = response.values
                 return dict(quality_layer_enabled=enabled.bool_value if enabled.type == 1 else None,
-                            plugins=list(plugins.string_array_value), robot_radius=radius.double_value)
+                            plugins=list(plugins.string_array_value), robot_radius=radius.double_value,
+                            quality_layer_plugin=plugin.string_value, quality_layer_topic=topic.string_value)
+            finally:
+                self.destroy_client(client)
+
+        def fusion_parameters(self):
+            client = self.create_client(GetParameters, '/realtime_evaluator/get_parameters')
+            try:
+                if not client.wait_for_service(timeout_sec=5.):
+                    raise TimeoutError('module-one parameter service unavailable')
+                request = GetParameters.Request()
+                request.names = ['fusion.strategy', 'fusion.model_path', 'fusion.mlp_enabled']
+                strategy, model, enabled = self.future(client.call_async(request), 5.).values
+                return dict(strategy=strategy.string_value, model_path=model.string_value,
+                            mlp_enabled=enabled.bool_value)
+            finally:
+                self.destroy_client(client)
+
+        def cost_parameters(self):
+            client = self.create_client(GetParameters, '/quality_cost_node/get_parameters')
+            try:
+                if not client.wait_for_service(timeout_sec=5.):
+                    raise TimeoutError('quality cost parameter service unavailable')
+                request = GetParameters.Request()
+                request.names = ['mode', 'beta', 'gamma', 'sample_scale', 'age_scale',
+                                 'unknown_risk', 'max_cost', 'source_timeout', 'publish_period']
+                values = self.future(client.call_async(request), 5.).values
+                fields = {1: 'bool_value', 2: 'integer_value', 3: 'double_value', 4: 'string_value'}
+                return {k: getattr(v, fields[v.type]) if v.type in fields else None
+                        for k, v in zip(request.names, values)}
             finally:
                 self.destroy_client(client)
 
@@ -489,6 +576,10 @@ def main(argv=None):
     parser.add_argument('--method', choices=METHODS, default='geometric')
     parser.add_argument('--phase', choices=('smoke', 'calibration', 'test', 'dynamic'), default='smoke')
     parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--scenario', choices=SCENARIOS)
+    parser.add_argument('--development-event-plan', help='Supplementary physical probe on a registered development map; smoke phase only')
+    parser.add_argument('--fusion', choices=('rule', 'amcl_mlp'), default='rule')
+    parser.add_argument('--model-path', help='AMCL quality MLP with adjacent matching .report.json')
     parser.add_argument('--output', required=True)
     parser.add_argument('--run-id', help='Unique frozen campaign run identifier; default is the output directory name.')
     parser.add_argument('--ros-domain', type=int, default=78)
@@ -501,8 +592,24 @@ def main(argv=None):
     parser.add_argument('--one-way', action='store_true', help='Smoke only; formal missions revisit the start.')
     parser.add_argument('--no-bag', action='store_true', help='Smoke only; formal trials preserve raw sensor bags.')
     args = parser.parse_args(argv)
-    if args.phase == 'dynamic':
-        parser.error('Dynamic event orchestration is not implemented yet; a static run cannot count as dynamic evidence.')
+    if args.development_event_plan and args.phase != 'smoke':
+        parser.error('Development event plans are smoke-only, outside the formal matrix')
+    if (args.phase == 'dynamic' or bool(args.development_event_plan)) != bool(args.scenario):
+        parser.error('--scenario is required exactly for the dynamic phase')
+    if args.phase == 'dynamic' and args.condition != 'normal':
+        parser.error('dynamic scenarios use the frozen normal condition plus registered events')
+    if args.phase == 'calibration' and (args.fusion != 'rule' or args.method != 'geometric'):
+        parser.error('Development acquisition requires geometric navigation and rule fusion')
+    effective_fusion = 'rule' if args.method == 'full_rule' else args.fusion
+    if args.phase in ('test', 'dynamic') and args.method != 'full_rule' and effective_fusion != 'amcl_mlp':
+        parser.error('v2 formal comparisons require the frozen AMCL MLP; use full_rule for its baseline')
+    model_report = None
+    if effective_fusion == 'amcl_mlp':
+        if not args.model_path:
+            parser.error('AMCL MLP requires --model-path from the complete development calibration')
+        from .calibration import validate_model
+        model_report = validate_model(args.model_path)
+        args.model_path = str(Path(args.model_path).resolve())
     for key in ('startup_timeout', 'sim_timeout', 'wall_timeout'):
         value = getattr(args, key)
         if value is not None and (not math.isfinite(value) or value <= 0):
@@ -515,10 +622,15 @@ def main(argv=None):
     if output.exists() and any(output.iterdir()):
         parser.error('Output directory must be empty; failed trial evidence is never overwritten.')
     output.mkdir(parents=True, exist_ok=True)
+    (output/'gazebo_logs').mkdir(exist_ok=True)
     run_id = args.run_id or output.name
+    # Gazebo's spawn_entity uses /usr/bin/env python3. Keep the interpreter
+    # consistent when campaign execution inherits an activated Conda shell.
+    os.environ['PATH'] = '/usr/bin:/bin:'+os.environ.get('PATH', '')
     os.environ.update(ROS_DOMAIN_ID=str(args.ros_domain), ROS_LOCALHOST_ONLY='1',
                       GAZEBO_MASTER_URI='http://127.0.0.1:'+str(args.gazebo_port),
-                      GAZEBO_MODEL_DATABASE_URI='', ROS_LOG_DIR=str(output/'ros_logs'))
+                      GAZEBO_MODEL_DATABASE_URI='', ROS_LOG_DIR=str(output/'ros_logs'),
+                      GAZEBO_LOG_PATH=str(output/'gazebo_logs'))
     from ament_index_python.packages import get_package_share_directory
     import rclpy
     share = Path(get_package_share_directory('quality_localization_benchmark'))
@@ -528,6 +640,20 @@ def main(argv=None):
         parser.error('Calibration cannot use the held-out test maps.')
     if args.phase in ('test', 'dynamic') and metadata['split'] != 'test':
         parser.error('Test phases require held-out test maps.')
+    dynamic_config = None
+    if args.development_event_plan:
+        development_plan=json.loads(Path(args.development_event_plan).read_text())
+        if args.method not in development_plan['methods'] or args.scenario != development_plan['scenario']:
+            parser.error('Method/scenario differs from registered development plan')
+        if effective_fusion != 'amcl_mlp' or sha256(Path(args.model_path)) != development_plan['model_sha256']:
+            parser.error('Development probe must use the registered frozen model')
+        dynamic_config=make_development_config(development_plan,metadata,args.seed)
+        write_json(output/'development_event_plan.json',development_plan)
+    elif args.phase == 'dynamic':
+        dynamic_config = make_dynamic_config(args.scenario, metadata, args.seed)
+    if dynamic_config:
+        write_json(output/'dynamic_config.json', dynamic_config)
+        write_json(output/'dynamic_sensors.json', dynamic_config['sensor_environment'])
     start = metadata['start']
     planned_waypoints = (metadata['calibration_waypoints'] if args.phase == 'calibration'
                          else metadata['mission_waypoints'])
@@ -536,8 +662,11 @@ def main(argv=None):
     budget_key = 'calibration_time_limit_sec' if args.phase == 'calibration' else 'mission_time_limit_sec'
     sim_budget = args.sim_timeout if args.sim_timeout is not None else metadata[budget_key]
     wall_budget = args.wall_timeout if args.wall_timeout is not None else max(600., 4*sim_budget)
-    manifest = dict(schema_version=1, run_id=run_id, phase=args.phase, map_id=args.map_id,
+    manifest = dict(schema_version=2, run_id=run_id, phase=args.phase, map_id=args.map_id,
         seed=args.seed, condition=args.condition, method=args.method, estimator='AMCL laser localization',
+        fusion=effective_fusion, model_report=model_report,
+        dynamic_config=dynamic_config, scenario=args.scenario,
+        dynamic_recovery_policy='after first pre-release action failure, wait for fixed release and reissue same goal once',
         seed_scope='Gazebo --seed and sensor timestamp-indexed noise; AMCL random seed not exposed by stock Humble',
         initial_pose=[start[0]+.2, start[1]+.1, start[2]+.05], initial_sigma_xy=.3,
         initial_sigma_yaw=.15, spawn_pose=start, frame_transform=dict(x=0., y=0., yaw=0.),
@@ -559,9 +688,21 @@ def main(argv=None):
         initial_x=start[0]+.2, initial_y=start[1]+.1, initial_yaw=start[2]+.05,
         quality_map_resolution=metadata['quality_resolution'], quality_map_width=metadata['quality_width'],
         quality_map_height=metadata['quality_height'], quality_map_origin_x=metadata['origin'][0],
-        quality_map_origin_y=metadata['origin'][1])
+        quality_map_origin_y=metadata['origin'][1],
+        fusion_strategy=effective_fusion, fusion_model=args.model_path if effective_fusion == 'amcl_mlp' else '',
+        cost_gamma=2.0 if args.method == 'nonlinear' else 1.0,
+        fusion_mlp_enabled=str(effective_fusion == 'amcl_mlp').lower())
+    if args.method == 'full_rule':
+        launch_args['cost_mode'] = 'full'
+    if dynamic_config:
+        launch_args.update(dynamic_enabled='true', dynamic_scenario=args.scenario,
+            dynamic_metadata=world/'metadata.json', dynamic_config=output/'dynamic_config.json',
+            zones_json=output/'dynamic_sensors.json',
+            require_event_start=str(dynamic_config['require_event_start']).lower())
+        if args.development_event_plan:
+            launch_args['dynamic_development_plan']=output/'development_event_plan.json'
     launch_command = ['ros2', 'launch', 'quality_localization_benchmark', 'benchmark.launch.py']+[
-        key+':='+str(value) for key, value in launch_args.items()]
+        key+':='+str(value) for key, value in launch_args.items() if str(value) != '']
     write_json(output/'launch_command.json', launch_command)
     recorder = launch_process = bag_process = None
     logs, legs, invalid = [], [], []
@@ -590,9 +731,21 @@ def main(argv=None):
         graph = recorder.graph(); write_json(output/'graph_ready.json', graph)
         invalid.extend(audit_graph(graph))
         navigation_parameters = recorder.navigation_parameters()
+        navigation_parameters['fusion'] = recorder.fusion_parameters()
+        navigation_parameters['cost_mapping'] = recorder.cost_parameters()
+        if (navigation_parameters['cost_mapping']['mode'] != launch_args['cost_mode'] or
+                navigation_parameters['cost_mapping']['gamma'] != launch_args['cost_gamma']):
+            invalid.append('actual_cost_mapping_parameters_mismatch')
+        if navigation_parameters['fusion'] != dict(strategy=effective_fusion,
+                model_path=args.model_path if effective_fusion == 'amcl_mlp' else '',
+                mlp_enabled=effective_fusion == 'amcl_mlp'):
+            invalid.append('actual_fusion_parameters_mismatch')
         write_json(output/'navigation_parameters.json', navigation_parameters)
         if navigation_parameters['quality_layer_enabled'] is not (args.method != 'geometric'):
             invalid.append('navigation_quality_layer_mode_mismatch')
+        if (navigation_parameters['quality_layer_plugin'] != 'quality_nav2_layer::QualityCostLayer' or
+                'quality_layer' not in navigation_parameters['plugins']):
+            invalid.append('actual_quality_layer_plugin_mismatch')
         for name, entry in manifest['provenance'].items():
             if isinstance(entry, dict) and 'source_matches_runtime' in entry and not entry['source_matches_runtime']:
                 invalid.append('source_runtime_mismatch_'+name)
@@ -607,23 +760,42 @@ def main(argv=None):
         recorder.mission = True
         mission_start = recorder.now_seconds()
         mission_wall_start = time.monotonic()
+        if dynamic_config:
+            event_start = recorder.start_events()
+            recorder.log('events', dict(t=recorder.now_seconds(), event='dynamic_epoch_armed', **event_start))
         for index, goal in enumerate(planned_waypoints):
             remaining_sim = sim_budget-(recorder.now_seconds()-mission_start)
             remaining_wall = wall_budget-(time.monotonic()-mission_wall_start)
             if min(remaining_sim, remaining_wall) <= 0:
                 break
             leg = recorder.navigate(goal, index, remaining_sim, remaining_wall, launch_process)
+            if dynamic_config and not action_completed_within_deadline(leg) and not leg['timeout']:
+                recorder.log('events', dict(t=recorder.now_seconds(), event='dynamic_initial_action_failure', **leg))
+                release = (recorder.event_state or {}).get('scheduled_release_ros')
+                if release is not None and recorder.now_seconds() < release:
+                    while recorder.now_seconds() < release+.5:
+                        recorder.spin(.05)
+                        if (launch_process.poll() is not None or
+                                recorder.now_seconds()-mission_start > sim_budget or
+                                time.monotonic()-mission_wall_start > wall_budget):
+                            raise TimeoutError('dynamic recovery wait exceeded mission budget')
+                    retry = recorder.navigate(goal, index,
+                        sim_budget-(recorder.now_seconds()-mission_start),
+                        wall_budget-(time.monotonic()-mission_wall_start), launch_process)
+                    retry['initial_action_failure'] = leg
+                    retry['mission_start'] = leg['mission_start']
+                    leg = retry
             legs.append(leg)
             print(json.dumps(dict(event='leg_finished', run_id=run_id, **leg)), flush=True)
             if not action_completed_within_deadline(leg):
                 break
-            recorder.spin(.3)
+            recorder.spin_source(.3)
         mission_end = recorder.now_seconds()
         mission_wall_end = time.monotonic()
         recorder.mission = False
         # Drain delayed estimates/CSV/diagnostics. Evaluation still ends at the
         # fixed mission end; waiting does not extend a successful trajectory.
-        recorder.spin(2.)
+        recorder.spin_source(2.)
         drain_deadline = time.monotonic()+10.
         while time.monotonic() < drain_deadline and any(
                 not recorder.poses[key] or recorder.poses[key][-1]['t'] < mission_end-.05
@@ -654,6 +826,8 @@ def main(argv=None):
     if recorder:
         for stream in recorder.files.values():
             stream.flush()
+    recorded_interval=[mission_start,mission_end]
+    write_json(output/'mission_interval.json',dict(mission_interval=recorded_interval,clock='ROS simulation source time',origin='runner state captured before offline evaluation'))
     quality_rows = []
     if (output/'module_one.csv').is_file():
         with (output/'module_one.csv').open(newline='', encoding='utf-8') as stream:
@@ -682,6 +856,22 @@ def main(argv=None):
     estimates = recorder.poses['estimates'] if recorder else []
     truth = recorder.poses['truth'] if recorder else []
     motion_audit = truth_motion_audit(truth, mission_start, mission_end, metadata['rectangles'], metadata['robot_collision_radius'])
+    dynamic_summary = None
+    if dynamic_config:
+        dynamic_summary = summarize_dynamic_episode(recorder.event_state if recorder else None,
+            truth, read_jsonl(output/'commands.jsonl'), mission_start, mission_end, metadata)
+        dynamic_summary['route_evidence'] = route_evidence(read_jsonl(output/'plans.jsonl'),
+            recorder.event_state or {} if recorder else {})
+        if args.scenario == 'sensor_recovery':
+            dynamic_summary['sensor_source_pairs'] = sensor_effect(read_jsonl(output/'sensor_pairs.jsonl'),
+                recorder.event_state or {} if recorder else {}, mission_end)
+        write_json(output/'dynamic_summary.json', dynamic_summary)
+        if (not dynamic_summary.get('sequence_completed') or not dynamic_summary.get('event_timing_valid') or
+                not recorder or not recorder.event_state or recorder.event_state.get('valid_evidence') is not True):
+            invalid.append('dynamic_sequence_missing_or_invalid')
+        contacts = dynamic_summary.get('contacts', {}).get('combined_contact_count')
+        if contacts is not None:
+            motion_audit['collision_count'] = contacts
     if motion_audit['unstable_samples']:
         invalid.append('robot_unstable_or_out_of_plane')
     if recorder:
@@ -707,11 +897,12 @@ def main(argv=None):
     truth_input = result.get('input_statistics', {}).get('truth', {})
     if truth_input.get('time_reversals', 0) or truth_input.get('reset_events', 0):
         invalid.append('independent_truth_clock_discontinuity')
-    result.update(phase=args.phase, completed=True, exception=failure, invalid_reasons=sorted(set(invalid)),
+    result.update(phase=args.phase, mission_interval=recorded_interval, completed=True, exception=failure, invalid_reasons=sorted(set(invalid)),
         valid_evidence=not invalid, pose_metrics_valid=result['evaluation_valid'], legs=evaluated_legs,
         leg_actions=legs, bag_recorded=not args.no_bag, bag_returncode=bag_returncode,
         launch_returncode=launch_returncode, bridge_counter_delta=deltas,
         navigation_parameters=navigation_parameters,
+        fusion=effective_fusion, scenario=args.scenario, dynamic_summary=dynamic_summary,
         execution_wall_seconds=execution_wall_seconds,
         truth_motion_audit=motion_audit,
         bridge_diagnostic_envelope=dict(before=bridge_before_record, after=bridge_after_record,
@@ -725,6 +916,7 @@ def main(argv=None):
         quality_coverage = summarize_quality_coverage(read_jsonl(output/'quality_stats.jsonl'),
             read_jsonl(output/'plans.jsonl'), estimates, truth, metadata, mission_start, mission_end)
         write_json(output/'quality_coverage.json', quality_coverage)
+        result['quality_coverage'] = quality_coverage
     result['sensor_fault_counter_delta'] = {}
     for key in ('scans', 'images', 'faulted_scans', 'faulted_images'):
         try:
@@ -740,8 +932,17 @@ def main(argv=None):
             except (KeyError, ValueError, TypeError):
                 pass
     result['actual_module_one_mission_rows'] = len(mission_quality)
+    result['actual_fusion_strategy_counts'] = dict(Counter(r.get('strategy', '') for r in mission_quality))
+    if effective_fusion == 'amcl_mlp' and not result['actual_fusion_strategy_counts'].get('amcl_mlp'):
+        result['invalid_reasons'].append('calibrated_mlp_never_participated')
+        result['valid_evidence'] = False
     if not mission_quality:
         result['warnings'].append('no_module_one_quality_during_mission; quality-guided benefit cannot be attributed')
+        result['invalid_reasons'].append('no_actual_module_one_quality_during_mission')
+        result['valid_evidence'] = False
+    if effective_fusion == 'amcl_mlp' and sha256(args.model_path) != model_report['model_sha256']:
+        result['invalid_reasons'].append('calibrated_model_changed_during_run')
+        result['valid_evidence'] = False
     result['navigation_success'] = result['navigation_success'] and bool(evaluated_legs) and all(
         leg['navigation_success'] for leg in evaluated_legs)
     result['success'] = result['navigation_success'] and result['valid_evidence'] and result['pose_metrics_valid']

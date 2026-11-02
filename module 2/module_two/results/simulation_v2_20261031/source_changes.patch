@@ -1,0 +1,856 @@
+diff --git a/module 2/module_two/README.md b/module 2/module_two/README.md
+index a3ea336..da2e396 100644
+--- a/module 2/module_two/README.md	
++++ b/module 2/module_two/README.md	
+@@ -2,6 +2,8 @@
+ 
+ 本工作区把模块一的定位质量转换成导航软代价，并接入 ROS2 Humble / Nav2。实现方案和研究边界见 [实施方案](docs/implementation_plan.md)。质量代价永远不能清除障碍物或把未知占据空间变成已知可通区域。
+ 
++**2026-10-31 仿真 v2 开发：** [验收状态](docs/simulation_v2_acceptance.md)、[可执行复现入口](docs/simulation_v2_reproduction.md)。已修复机器人参考资源、增加独立 AMCL 质量 MLP 校准器、连接动态事件入口，并扩展为243次计划；当前环境未能启动Gazebo，正式运行与新模型训练均未完成。下文2026-09-19结果为历史版本。
++
+ **2026-09-19 整合修正版：解压后先读 [本次调整与运行说明](docs/release_notes.md)。** 已加入 Gazebo 实际图像/激光、编码器里程计、独立 AMCL 定位与数据完整性审计，完成 WSL 往返复测。最新结果见 [独立定位测试报告](results/research/runner_smoke_02/result.json)。
+ 
+ [早期 WSL 验收报告](docs/acceptance_report.md) 保留原型机制测试记录；本次通过的是独立定位闭环测试，尚未完成质量收益的大规模对照实验。新增动态实验辅助算法已单测，动态 ROS 编排尚未集成，runner 会明确拒绝该阶段。
+diff --git a/module 2/module_two/docs/research_validation_protocol.md b/module 2/module_two/docs/research_validation_protocol.md
+index 5979777..64e9bb3 100644
+--- a/module 2/module_two/docs/research_validation_protocol.md	
++++ b/module 2/module_two/docs/research_validation_protocol.md	
+@@ -2,7 +2,7 @@
+ 
+ 本协议规定下一阶段要取得什么证据，以及如何防止工程演示被误写成定位性能结论。它是**待执行的实验协议，不是已经通过的验收报告**。已有人工质量场、理想里程计和离线规划结果继续保留，作为回归基线。
+ 
+-协议版本：1.1（实现阶段明确定位器、校准路线及任务总时限，尚未采集正式 D/T 数据）。正式采集前将本文件、实际地图、配置和代码哈希写入实验 manifest。任何后续修改均记录版本、原因和受影响的实验；不能根据测试结果悄悄修改阈值、删掉失败场景或选择有利种子。
++协议版本：1.2-sim-v2（2026-10-31 修订，新增独立 AMCL 质量 MLP、nonlinear 和 full_rule 对照；尚未采集本轮正式 D/T/E 数据）。正式采集前将本文件、实际地图、配置和代码哈希写入实验 manifest。任何后续修改均记录版本、原因和受影响的实验；不能根据测试结果悄悄修改阈值、删掉失败场景或选择有利种子。
+ 
+ ## 1. 研究问题与允许的结论
+ 
+@@ -14,7 +14,7 @@
+ 
+ 不得用以下结果代替答案：更高的模型自身质量分、较低的自身规划目标、人工指定的“真实误差”、只有 CSV 能解析、只有 Nav2 能到达，或增加测试条目数量。
+ 
+-本阶段采用 WSL Ubuntu 22.04 / ROS2 Humble 中的 **AMCL 1.1.20 激光定位基线**。激光与 RGB 来自实际 Gazebo 传感器；轮式里程计显式使用 diff-drive 的编码器积分 `odometry_source=0`，AMCL 独占 `map→odom`。模块一运行实际特征提取及规则融合代码，禁用旧真值加噪代理、真值路点驱动，并设置 `fusion.model_path=""`、`fusion.strategy="rule"`、`fusion.mlp_enabled=false`，避免旧代理误差标定模型混入。
++目标平台为 Ubuntu 22.04 / ROS2 Humble，定位器为 **AMCL 激光定位基线**；运行时记录实际软件版本，历史 WSL 为 AMCL 1.1.20。激光与 RGB 来自实际 Gazebo 传感器；轮式里程计显式使用 diff-drive 的编码器积分 `odometry_source=0`，AMCL 独占 `map→odom`。开发集采集运行实际模块一规则融合，设置 `fusion.model_path=""`、`fusion.strategy="rule"`、`fusion.mlp_enabled=false`。正式比较的各质量映射方法共享开发集校准后的 `amcl_mlp` 质量评分器；full_rule 使用同一 full 映射和规则评分作额外对照。全部禁用旧真值加噪代理及真值路线驱动。新 MLP 是 AMCL 导航质量标量回归器，不输出融合位姿。
+ 
+ Gazebo 随机种子及按传感器时间索引的测量退化种子均写入 manifest。当前安装的 AMCL 不暴露随机种子参数，因此不得宣称全部定位器随机过程可按种子逐位重放。研究结论的边界如下：
+ 
+@@ -89,7 +89,7 @@ Gazebo 随机种子及按传感器时间索引的测量退化种子均写入 man
+ 
+ 在 D 地图上，先用相同预定路线或相同几何基线采集数据。该阶段不让完整质量模型决定路线，减少“只看自己选择的好路线”的选择偏差。路线需覆盖四种退化条件、低覆盖区域和重复观测区域。
+ 
+-已固定开发地图为 `dev_asymmetric` 与 `dev_rooms`，分别经安全中间点 `(0,-2.5)` 与 `(0,4.25)`，再到目标、再次经过中间点、返回起点。四种传感器条件都使用相同路点，确保开发校准实际经过退化区域。正式 T 地图为 `test_ring` 与 `test_corridors`，采用固定目标再返回起点，允许待测方法自由选择可行路线。某方法避开退化区域本身不是无效证据，需记录实际退化帧数和暴露时长。最低 D 矩阵为 `2×3×4=24` 次，另有 171 次 T/动态试验，不包括联调运行。
++已固定开发地图为 `dev_asymmetric` 与 `dev_rooms`，分别经安全中间点 `(0,-2.5)` 与 `(0,4.25)`，再到目标、再次经过中间点、返回起点。四种传感器条件都使用相同路点，确保开发校准实际经过退化区域。正式 T 地图为 `test_ring` 与 `test_corridors`，采用固定目标再返回起点，允许待测方法自由选择可行路线。某方法避开退化区域本身不是无效证据，需记录实际退化帧数和暴露时长。最低 D 矩阵为 `2×3×4=24` 次，另有 219 次 T/动态试验，不包括联调运行。
+ 
+ 各地图的参考路径由固定 0.1 m 网格、0.32 m 足迹的保守四邻格搜索生成，包含路点与格中心间的短连接；它是可通行参考，不是最短连续曲线。具体距离及总任务源时钟预算保存在各地图 `metadata.json`。预算按全程计算，多路点逐段递减剩余时间；不会每到一个路点就重新获得完整预算。墙钟保护单列为 `max(600 s,4×源时钟总预算)`，启动及采集收尾耗时单独记录。
+ 
+@@ -122,17 +122,18 @@ Gazebo 随机种子及按传感器时间索引的测量退化种子均写入 man
+ 
+ ## 5. 第二阶段：冻结闭环主比较
+ 
+-主方法固定为三种：
++静态主方法固定为四种（动态维持 geometric、linear、full 三种）：
+ 
+ | 方法 | 质量映射 | 其他设置 |
+ |---|---|---|
+ | geometric | 质量软代价为 0 | 相同导航规划器、控制器、障碍层、机器人和定位器 |
+ | linear | 已知格使用 `1-μ`；未知格使用固定约定 | 同上 |
+-| full | 当前已实现的均值、方差、计数、年龄映射 | 同上 |
++| nonlinear | 已知格使用 `(1-μ)^2`；未知格保持相同约定 | 同上 |
++| full | 当前已实现的均值、方差、计数、年龄映射，gamma 初始值为 1 | 同上 |
+ 
+-三组均运行实际模块一，保持采样与计算负载可比；geometric 只是不用其质量软代价。不能给 full 单独更好的地图、定位器参数、速度上限或初始位姿。
++四组均运行实际模块一，保持采样与计算负载可比；geometric 只是不用其质量软代价。不能给 full 单独更好的地图、定位器参数、速度上限或初始位姿。
+ 
+-最低主矩阵：`2 张 T 地图 × 3 个种子 × 4 种退化 × 3 种方法 = 72 次闭环试验`。每次记录完整轨迹而不只记录最终到达。
++最低主矩阵：`2 张 T 地图 × 3 个种子 × 4 种退化 × 4 种方法 = 96 次闭环试验`。每次记录完整轨迹而不只记录最终到达。
+ 
+ 质量地图使用相同启动策略：主实验从未知状态开始；若还需测试预采质量地图，应作为独立组，所有方法共享同一冻结预采图，不能与在线未知启动结果混算。
+ 
+@@ -146,6 +147,8 @@ Gazebo 随机种子及按传感器时间索引的测量退化种子均写入 man
+ 
+ 要求有真实的样本量、方差和观测年龄变化。不能在所有格 `n=100、v=0、age≈0` 的条件下宣称验证了这些组件。需要报告已知覆盖率、每格计数分布、年龄分布与方差分布，说明消融项在本次试验中是否实际起作用。
+ 
++另在相同 24 个组合运行 full_rule，单独比较规则融合和开发集校准 MLP；不能将其收益归因于代价映射组件。静态总数为 96+72+24=192 次。
++
+ 窗口更新应额外报告已知→未知、坏格过期→未知、退化后恢复的时间过程。固定统计量时的年龄单调性质，不等于整个窗口系统随时间单调；坏证据被遗忘后惩罚下降是需要测量的行为。
+ 
+ 若去掉某组件后性能不变或更好，报告没有观察到该组件增益；不能仅凭公式包含更多项就认定 full 更优。可依据 D 结果提出简化版，新的正式比较需冻结新版本。
+@@ -220,7 +223,19 @@ Gazebo 随机种子及按传感器时间索引的测量退化种子均写入 man
+ | 阶段 | 完成条件 |
+ |---|---|
+ | 独立定位与校准 | 真值隔离核对通过；实际模块一输入链路有证据；D 校准数据与分析完成，含无相关性的可能结果 |
+-| 闭环主比较 | 参数/测试集冻结；72 次主矩阵全部有有效运行或明确失败记录；所有方法统一评价 |
+-| 组件与动态验证 | 72 次必要消融和27次事件序列全部有记录；实际统计变化已确认；负结果、停车和恢复如实报告 |
++| 闭环主比较 | 参数/测试集冻结；96 次主矩阵全部有有效运行或明确失败记录；所有方法统一评价 |
++| 组件与动态验证 | 72 次映射组件消融、24 次规则融合对照和27次事件序列全部有记录；实际统计变化已确认；负结果、停车和恢复如实报告 |
+ 
+ “实验完成”表示问题得到完整、可审查的回答，不要求 full 一定获胜。若只证明 AMCL 导航机制，应按此范围结论；若尚无真实多模态融合定位器，则多模态定位精度提升仍明确为未验证。
++
++## 10. v2 矩阵、模型与执行状态
++
++历史 v1.1 为 24+72+72+27=195，脚本与协议原本一致。本次要求增加 nonlinear 24 次和 full_rule 24 次，总数为 **24+96+72+24+27=243**。历史195次不被追记为已完成；v2计划保存于 `results/simulation_v2_20261031/matrix.csv`。
++
++新校准器为 5→8(ReLU)→1(sigmoid)，输入为模块一平滑 Q_l、Q_v、照明质量、几何复杂度及开放度。离线目标是 `exp(-hypot(e_pos/0.30m,e_yaw/10deg))`，不解释为概率。24次开发运行按完整运行划分：种子0/1训练、种子2验证。损失按完整运行等权；固定优化器与随机种子，不读取T。在线没有误差或真值输入。AMCL不使用视觉观测，网络中视觉信息是否提供有用上下文必须由仅视觉退化反例检验。
++
++冻结入口归档源码、运行安装树、配置/模型、地图与协议，记录各文件哈希；执行前要求同版本独立smoke。主比较从未知质量图开始。full的初始参数为β=1、γ=1、n0=5、τ=30s、未知风险0.7、最大软代价200、窗口10s、每格容量256；nonlinear单独使用γ=2。初始值不是开发集选优结论；如开发集改变它们，必须在T之前记录新版本及完整D证据并统一重新冻结。
++
++动态事件的源时钟相对任务启动固定为8s出现/恶化、28s移除/恢复。full_block首次在释放前导航失败时等待固定释放后统一重新下发同一目标一次；该策略对三种方法相同。物理障碍使用Gazebo SpawnEntity/DeleteEntity；传感器事件作用于真实Gazebo测量的退化桥。原始/输出帧按完全相同源时间配对，事件通知本身不算测量退化证据。
++
++截至本轮验收，Gazebo受执行沙箱网络接口限制启动失败；Nav2/AMCL及colcon也未安装。243次均未运行，模型尚未用独立D数据训练。实现与单测通过不等于闭环或研究结论通过，详见 `docs/simulation_v2_acceptance.md`。
+diff --git a/module 2/module_two/integration/build_research_native.sh b/module 2/module_two/integration/build_research_native.sh
+index 70e30c2..5980720 100644
+--- a/module 2/module_two/integration/build_research_native.sh	
++++ b/module 2/module_two/integration/build_research_native.sh	
+@@ -8,7 +8,10 @@ rsync -a --exclude __pycache__ --exclude .pytest_cache \
+   "$module_dir/ros2_ws/src/" "$research_workspace/src/"
+ unset PYTHONPATH AMENT_PREFIX_PATH COLCON_PREFIX_PATH CMAKE_PREFIX_PATH
+ source /opt/ros/humble/setup.bash
++export PATH="/usr/bin:/bin:$PATH"
+ cd "$research_workspace"
+ export CMAKE_BUILD_PARALLEL_LEVEL=4
+ colcon build --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
++  -DPython3_EXECUTABLE=/usr/bin/python3 -DPYTHON_EXECUTABLE=/usr/bin/python3 \
++  -Dfmt_DIR=/usr/lib/x86_64-linux-gnu/cmake/fmt -Dyaml-cpp_DIR=/usr/lib/x86_64-linux-gnu/cmake/yaml-cpp \
+   --event-handlers console_direct+ "$@"
+diff --git a/module 2/module_two/ros2_ws/src/localization_quality/CMakeLists.txt b/module 2/module_two/ros2_ws/src/localization_quality/CMakeLists.txt
+index b261770..1350c6a 100644
+--- a/module 2/module_two/ros2_ws/src/localization_quality/CMakeLists.txt	
++++ b/module 2/module_two/ros2_ws/src/localization_quality/CMakeLists.txt	
+@@ -128,6 +128,7 @@ if(BUILD_TESTING)
+     test/test_quality_core.cpp
+     test/test_advanced.cpp
+     test/test_causal_sync.cpp
++    test/test_amcl_quality_mlp.cpp
+   )
+   target_link_libraries(test_quality_core localization_quality_core)
+   target_include_directories(test_quality_core PRIVATE ${OpenCV_INCLUDE_DIRS})
+diff --git a/module 2/module_two/ros2_ws/src/localization_quality/include/localization_quality/quality_core.hpp b/module 2/module_two/ros2_ws/src/localization_quality/include/localization_quality/quality_core.hpp
+index f1df1b9..da2eba3 100644
+--- a/module 2/module_two/ros2_ws/src/localization_quality/include/localization_quality/quality_core.hpp	
++++ b/module 2/module_two/ros2_ws/src/localization_quality/include/localization_quality/quality_core.hpp	
+@@ -1,5 +1,7 @@
+ #pragma once
+ 
++#include "localization_quality/amcl_quality_mlp.hpp"
++
+ #include <opencv2/core.hpp>
+ 
+ #include <array>
+@@ -266,6 +268,7 @@ public:
+ private:
+   QualityConfig config_;
+   ContextMlpModel context_model_;
++  AmclQualityMlp amcl_model_;
+   bool initialized_ = false;
+   bool laser_degraded_ = true;
+   bool visual_degraded_ = true;
+diff --git a/module 2/module_two/ros2_ws/src/localization_quality/src/quality_core.cpp b/module 2/module_two/ros2_ws/src/localization_quality/src/quality_core.cpp
+index cda45f1..04684a4 100644
+--- a/module 2/module_two/ros2_ws/src/localization_quality/src/quality_core.cpp	
++++ b/module 2/module_two/ros2_ws/src/localization_quality/src/quality_core.cpp	
+@@ -111,7 +111,8 @@ void validate_config(const QualityConfig & config)
+     config.failure_recovery_threshold > 1.0 ||
+     config.failed_sensor_weight < 0.0 || config.failed_sensor_weight > 0.5 ||
+     config.quality_ema_alpha <= 0.0 || config.quality_ema_alpha > 1.0 ||
+-    (config.fusion_strategy != "mlp" && config.fusion_strategy != "rule"))
++    (config.fusion_strategy != "mlp" && config.fusion_strategy != "rule" &&
++    config.fusion_strategy != "amcl_mlp"))
+   {
+     throw std::invalid_argument("invalid fusion configuration");
+   }
+@@ -265,7 +266,12 @@ AdaptiveFusion::AdaptiveFusion(const QualityConfig & config)
+ : config_(config)
+ {
+   validate_config(config_);
+-  if (!config_.context_model_path.empty()) {
++  if (config_.fusion_strategy == "amcl_mlp") {
++    if (!config_.mlp_enabled || config_.context_model_path.empty()) {
++      throw std::invalid_argument("amcl_mlp requires an explicit calibrated model");
++    }
++    amcl_model_.load(config_.context_model_path);
++  } else if (!config_.context_model_path.empty()) {
+     context_model_.load(config_.context_model_path);
+   }
+ }
+@@ -323,7 +329,7 @@ FusionResult AdaptiveFusion::update(
+   result.q_visual = smoothed_visual_;
+   result.laser_degraded = laser_degraded_;
+   result.visual_degraded = visual_degraded_;
+-  result.model_loaded = context_model_.loaded();
++  result.model_loaded = model_loaded();
+   result.calibration_domain_guard_applied = visual_calibration_domain_guard;
+   LaserQuality calibrated_laser = laser;
+   calibrated_laser.quality = raw_laser;
+@@ -333,6 +339,18 @@ FusionResult AdaptiveFusion::update(
+     context_model_.evaluate_context(calibrated_laser, calibrated_visual) :
+     evaluate_environment_context(calibrated_laser, calibrated_visual);
+ 
++  if (config_.fusion_strategy == "amcl_mlp") {
++    // AMCL consumes laser, map and encoder odometry. A missing laser is a
++    // hard scoring fallback; missing visual tracking is not AMCL failure.
++    result.q_fused = laser.valid ? amcl_model_.predict({
++        result.q_laser, result.q_visual, result.context.illumination_quality,
++        result.context.geometry_complexity, result.context.openness}) : 0.;
++    result.w_laser = 1.; result.w_visual = 0.;  // Localizer modality, not MLP attribution.
++    result.strategy = laser.valid ? "amcl_mlp" : "amcl_mlp_laser_invalid";
++    result.state = laser.valid ? "amcl_quality_scoring" : "laser_invalid";
++    return result;
++  }
++
+   if (laser_degraded_ && visual_degraded_) {
+     result.w_laser = 0.5;
+     result.w_visual = 0.5;
+@@ -405,7 +423,7 @@ FusionResult AdaptiveFusion::update(
+ 
+ bool AdaptiveFusion::model_loaded() const
+ {
+-  return context_model_.loaded();
++  return context_model_.loaded() || amcl_model_.loaded();
+ }
+ 
+ }  // namespace localization_quality
+diff --git a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/launch/benchmark.launch.py b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/launch/benchmark.launch.py
+index 706f496..d74fca3 100644
+--- a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/launch/benchmark.launch.py	
++++ b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/launch/benchmark.launch.py	
+@@ -9,6 +9,7 @@ from ament_index_python.packages import get_package_share_directory
+ from launch import LaunchDescription
+ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+ from launch.launch_description_sources import PythonLaunchDescriptionSource
++from launch.conditions import IfCondition
+ from launch.substitutions import Command, FindExecutable, LaunchConfiguration, PythonExpression
+ from launch_ros.actions import Node
+ from launch_ros.parameter_descriptions import ParameterValue
+@@ -44,7 +45,11 @@ def generate_launch_description():
+         'quality_map_resolution':'0.2','quality_map_width':'60','quality_map_height':'40',
+         'quality_map_origin_x':'-6.0','quality_map_origin_y':'-4.0',
+         'statistics_window_sec':'10.0','cost_mode':'full','module_one_csv':'',
++        'cost_gamma':'1.0',
+         'zones_json':'','sensor_seed':'-1','gazebo_seed':'42',
++        'fusion_strategy':'rule','fusion_model':'', 'fusion_mlp_enabled':'false',
++        'dynamic_enabled':'false','dynamic_scenario':'partial_block',
++        'dynamic_metadata':'','dynamic_config':'','require_event_start':'false',
+     }.items():arguments.append(DeclareLaunchArgument(name,default_value=default))
+     robot_description=ParameterValue(Command([
+         FindExecutable(name='xacro'),' ',LaunchConfiguration('robot')]),value_type=str)
+@@ -67,7 +72,13 @@ def generate_launch_description():
+              name='sensor_bridge',parameters=[{
+                  'use_sim_time':True,'zones_json':LaunchConfiguration('zones_json'),
+                  'seed':typed('sensor_seed',int),
++                 'require_event_start':typed('require_event_start',bool),
+              }],output='screen'),
++        Node(package='quality_localization_benchmark',executable='benchmark_events',
++             name='benchmark_events',condition=IfCondition(LaunchConfiguration('dynamic_enabled')),
++             parameters=[{'use_sim_time':True,'scenario':LaunchConfiguration('dynamic_scenario'),
++                          'metadata':LaunchConfiguration('dynamic_metadata'),
++                          'config':LaunchConfiguration('dynamic_config')}],output='screen'),
+         Node(package='nav2_map_server',executable='map_server',name='map_server',
+              parameters=[params,{'yaml_filename':LaunchConfiguration('map')}],output='screen'),
+         Node(package='nav2_amcl',executable='amcl',name='amcl',parameters=[params],output='screen'),
+@@ -84,7 +95,9 @@ def generate_launch_description():
+                  # features remain real module-one inputs, tracking is unknown.
+                  'topics.visual_localization':'/unavailable_visual_localization/odom',
+                  'input.image':'raw','input.laser':'scan','frames.target':'map',
+-                 'fusion.model_path':'','fusion.strategy':'rule','fusion.mlp_enabled':False,
++                 'fusion.model_path':LaunchConfiguration('fusion_model'),
++                 'fusion.strategy':LaunchConfiguration('fusion_strategy'),
++                 'fusion.mlp_enabled':typed('fusion_mlp_enabled',bool),
+                  'run_mode':'normal','map.publish_statistics':True,
+                  'map.resolution':typed('quality_map_resolution',float),
+                  'map.width':typed('quality_map_width',int),'map.height':typed('quality_map_height',int),
+@@ -94,7 +107,8 @@ def generate_launch_description():
+                  'output_csv':LaunchConfiguration('module_one_csv'),
+              }],output='screen'),
+         Node(package='quality_aware_navigation',executable='quality_cost_node',
+-             name='quality_cost_node',parameters=[params,{'mode':LaunchConfiguration('cost_mode')}],output='screen'),
++             name='quality_cost_node',parameters=[params,{'mode':LaunchConfiguration('cost_mode'),
++                'gamma':typed('cost_gamma',float)}],output='screen'),
+         Node(package='nav2_controller',executable='controller_server',name='controller_server',
+              parameters=[params],output='screen'),
+         Node(package='nav2_planner',executable='planner_server',name='planner_server',
+diff --git a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/package.xml b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/package.xml
+index 15d7295..4d3a5ac 100644
+--- a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/package.xml	
++++ b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/package.xml	
+@@ -26,6 +26,7 @@
+   <exec_depend>quality_aware_navigation</exec_depend><exec_depend>quality_nav2_layer</exec_depend>
+   <exec_depend>launch_ros</exec_depend><exec_depend>python3-numpy</exec_depend>
+   <exec_depend>python3-matplotlib</exec_depend><exec_depend>python3-opencv</exec_depend>
++  <exec_depend>python3-scipy</exec_depend>
+   <test_depend>python3-pytest</test_depend>
+   <export><build_type>ament_python</build_type></export>
+ </package>
+diff --git a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/campaign.py b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/campaign.py
+index 9ab3116..37f0966 100644
+--- a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/campaign.py	
++++ b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/campaign.py	
+@@ -24,6 +24,7 @@ DEVELOPMENT_MAPS = ('dev_asymmetric', 'dev_rooms')
+ TEST_MAPS = ('test_ring', 'test_corridors')
+ CONDITIONS = ('normal', 'visual', 'laser', 'combined')
+ MAIN_METHODS = ('geometric', 'linear', 'full')
++STATIC_METHODS = MAIN_METHODS+('nonlinear',)+('no_variance', 'no_count', 'no_age', 'full_rule')
+ ABLATIONS = ('no_variance', 'no_count', 'no_age')
+ DYNAMIC_SCENARIOS = ('partial_block', 'full_block', 'sensor_recovery')
+ ARTIFACT_CATEGORIES = ('runtime', 'code', 'config', 'maps', 'protocol')
+@@ -53,7 +54,7 @@ def _write_new(path, value):
+         stream.write(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)+'\n')
+ 
+ 
+-def matrix(phase, order_seed=20260919):
++def matrix(phase, order_seed=20260919, revision=2):
+     if phase == 'dynamic':
+         rng = random.Random(order_seed)
+         groups = [(seed, scenario) for seed in (100, 101, 102) for scenario in DYNAMIC_SCENARIOS]
+@@ -74,7 +75,7 @@ def matrix(phase, order_seed=20260919):
+         raise ValueError('campaign phase must be calibration, test or dynamic')
+     maps = DEVELOPMENT_MAPS if phase == 'calibration' else TEST_MAPS
+     seeds = (0, 1, 2) if phase == 'calibration' else (100, 101, 102)
+-    methods = ('geometric',) if phase == 'calibration' else MAIN_METHODS+ABLATIONS
++    methods = ('geometric',) if phase == 'calibration' else STATIC_METHODS if revision >= 2 else MAIN_METHODS+ABLATIONS
+     groups = [(map_id, seed, condition) for map_id in maps for seed in seeds for condition in CONDITIONS]
+     rng = random.Random(order_seed)
+     rng.shuffle(groups)
+@@ -88,7 +89,8 @@ def matrix(phase, order_seed=20260919):
+                 'phase': phase, 'map_id': map_id, 'seed': seed,
+                 'condition': condition, 'method': method,
+                 'comparison_group': 'calibration' if phase == 'calibration' else
+-                                    'main' if method in MAIN_METHODS else 'ablation',
++                                    'main' if method in MAIN_METHODS+('nonlinear',) else
++                                    'fusion_baseline' if method == 'full_rule' else 'ablation',
+                 'sequence': len(result),
+             })
+     return result
+@@ -177,14 +179,14 @@ def freeze_campaign(output, phase, roots, order_seed=20260919, workers=1,
+     if not isinstance(command, list) or not command or not all(isinstance(x, str) and x for x in command):
+         raise ValueError('runner_command must be a nonempty JSON string array; no shell command strings')
+     plan = {
+-        'schema_version': 1, 'phase': phase, 'created_utc': datetime.now(timezone.utc).isoformat(),
++        'schema_version': 2, 'protocol_revision': 'simulation_v2_243', 'phase': phase, 'created_utc': datetime.now(timezone.utc).isoformat(),
+         'order_seed': order_seed, 'runs': matrix(phase, order_seed), 'artifacts': artifacts,
+         'runner_command': command,
+         'execution': {'workers': workers, 'ros_domain_base': ros_domain,
+                       'gazebo_port_base': gazebo_port, 'process_timeout_seconds': process_timeout_seconds},
+         'scientific_scope': 'Independent estimator navigation; multimodal quality is not multimodal fused localization.',
+         'stopping_rule': 'Preserve every planned failure/invalid result; never select or remove runs after results.',
+-        'dynamic_status': ('27_prespecified_runs; runner_must_implement_actual_events' if phase == 'dynamic'
++        'dynamic_status': ('27_prespecified_runs; actual_events_required_for_acceptance' if phase == 'dynamic'
+                            else 'not_in_this_campaign; separate frozen dynamic matrix still required'),
+     }
+     output.mkdir(parents=True, exist_ok=False)
+@@ -203,7 +205,7 @@ def load_campaign(path, verify_artifacts=True):
+     unsigned = {k: v for k, v in plan.items() if k != 'frozen_sha256'}
+     if expected != _digest(unsigned):
+         raise ValueError('frozen manifest content hash mismatch')
+-    if plan['runs'] != matrix(plan['phase'], plan['order_seed']):
++    if plan['runs'] != matrix(plan['phase'], plan['order_seed'], plan.get('schema_version', 1)):
+         raise ValueError('frozen campaign matrix is incomplete or was selectively changed')
+     for snapshot in plan.get('artifact_archives', {}).values():
+         archive_path = _safe_relative(root, snapshot['path'])
+diff --git a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/evaluation.py b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/evaluation.py
+index 225e9aa..996822d 100644
+--- a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/evaluation.py	
++++ b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/evaluation.py	
+@@ -441,9 +441,33 @@ def summarize_quality_relation(rows):
+     """
+     rows = list(rows or [])
+     run_ids = sorted({str(row['run_id']) for row in rows if isinstance(row, dict) and row.get('run_id') is not None})
+-    return {'schema_version': 1, 'rows': len(rows), 'run_count': len(run_ids),
++    per_run = []
++    for run_id in run_ids:
++        selected = [r for r in rows if isinstance(r, dict) and str(r.get('run_id')) == run_id]
++        per_run.append(dict(run_id=run_id, rows=len(selected), fields={field: {
++            'current': _relation(selected, field, 'error_position_m'),
++            'future_1s': _relation(selected, field, 'future_1s_max_error_m')} for field in QUALITY_FIELDS}))
++    macro = {}
++    for field in QUALITY_FIELDS:
++        macro[field] = {}
++        for scope in ('current', 'future_1s'):
++            values = [r['fields'][field][scope]['spearman_rho'] for r in per_run]
++            finite = [r for r in values if r is not None]
++            bins = []
++            for index in range(10):
++                observed = [r['fields'][field][scope]['bins'][index] for r in per_run]
++                medians = [b['error_median_m'] for b in observed if b['n']]
++                bins.append(dict(lower=index/10, upper=(index+1)/10, n_runs=len(medians),
++                    low_run_count=len(medians) < 3,
++                    median_of_run_error_medians_m=_quantile(medians, .5)))
++            macro[field][scope] = dict(n_runs=len(finite), rho_median=_quantile(finite, .5),
++                negative_direction_runs=sum(r < 0 for r in finite),
++                positive_direction_runs=sum(r > 0 for r in finite), bins=bins)
++    return {'schema_version': 2, 'rows': len(rows), 'run_count': len(run_ids),
+             'run_ids': run_ids, 'position_threshold_m': POSITION_THRESHOLD_M,
+             'uncertainty_status': 'descriptive_only_no_frame_iid_inference',
++            'statistical_unit': 'complete_run', 'per_run': per_run, 'run_macro': macro,
++            'pooled_fields_interpretation': 'frame-weighted description only; use run_macro/per_run for between-run conclusions',
+             'fields': {field: {'current': _relation(rows, field, 'error_position_m'),
+                               'future_1s': _relation(rows, field, 'future_1s_max_error_m')}
+                        for field in QUALITY_FIELDS}}
+diff --git a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/runner.py b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/runner.py
+index 3a72560..a056ab8 100644
+--- a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/runner.py	
++++ b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/runner.py	
+@@ -16,12 +16,16 @@ import signal
+ import subprocess
+ import time
+ import traceback
++from array import array
+ 
+ from .evaluation import evaluate_episode, summarize_quality_relation
+ from .quality_coverage import summarize_quality_coverage
++from .dynamics import make_dynamic_config, SCENARIOS
++from .dynamic_evaluation import summarize_dynamic_episode
++from .dynamic_evidence import sensor_effect, route_evidence
+ 
+ 
+-METHODS = ('geometric', 'linear', 'full', 'no_variance', 'no_count', 'no_age')
++METHODS = ('geometric', 'linear', 'nonlinear', 'full', 'no_variance', 'no_count', 'no_age', 'full_rule')
+ PASSTHROUGH_COUNTERS = ('truth_missing_passthrough', 'queue_overflow_passthrough',
+                         'measurement_error_passthrough', 'invalid_stamp_passthrough',
+                         'clock_rewinds')
+@@ -34,7 +38,7 @@ BAG_TOPICS = ['/clock', '/sim/scan', '/front_camera/image_raw',
+               '/benchmark/sensor_bridge/diagnostics', '/localization/adapter_diagnostics',
+               '/localization_quality/diagnostics', '/localization_quality/metrics',
+               '/localization_quality/navigation_cost', '/global_costmap/costmap_raw',
+-              '/benchmark/tf_authorities']
++              '/benchmark/tf_authorities', '/benchmark/events']
+ 
+ 
+ def sha256(path):
+@@ -165,6 +169,10 @@ def source_provenance(share):
+         'sensor_bridge': ('quality_localization_benchmark.sensor_bridge', 'quality_localization_benchmark/quality_localization_benchmark/sensor_bridge.py'),
+         'cost_model': ('quality_aware_navigation.model', 'quality_aware_navigation/quality_aware_navigation/model.py'),
+         'cost_node': ('quality_aware_navigation.ros_node', 'quality_aware_navigation/quality_aware_navigation/ros_node.py'),
++        'dynamics': ('quality_localization_benchmark.dynamics', 'quality_localization_benchmark/quality_localization_benchmark/dynamics.py'),
++        'dynamic_evaluation': ('quality_localization_benchmark.dynamic_evaluation', 'quality_localization_benchmark/quality_localization_benchmark/dynamic_evaluation.py'),
++        'calibration': ('quality_localization_benchmark.calibration', 'quality_localization_benchmark/quality_localization_benchmark/calibration.py'),
++        'dynamic_evidence': ('quality_localization_benchmark.dynamic_evidence', 'quality_localization_benchmark/quality_localization_benchmark/dynamic_evidence.py'),
+     }
+     for name, (module, relative) in modules.items():
+         installed = Path(importlib.import_module(module).__file__).resolve()
+@@ -213,6 +221,7 @@ def create_recorder(output, metadata):
+     from nav_msgs.msg import Odometry, Path as RosPath
+     from sensor_msgs.msg import Image, LaserScan
+     from std_msgs.msg import String
++    from std_srvs.srv import Trigger
+     from quality_navigation_msgs.msg import QualityGrid
+ 
+     class Recorder(Node):
+@@ -234,6 +243,9 @@ def create_recorder(output, metadata):
+             self.in_collision = False
+             self.physics_invalid_count = 0
+             self.last_sensor_log = {}
++            self.event_state = None
++            self.sensor_pairs = {}
++            self.last_pair_log = {}
+             self.action = ActionClient(self, NavigateToPose, '/navigate_to_pose')
+             pose_qos = QoSProfile(depth=4096, reliability=ReliabilityPolicy.RELIABLE)
+             for topic, name in (('/localization/estimated_odom', 'estimates'),
+@@ -243,6 +255,13 @@ def create_recorder(output, metadata):
+             self.create_subscription(RosPath, '/plan', self.path, 10)
+             self.create_subscription(LaserScan, '/scan', self.scan, qos_profile_sensor_data)
+             self.create_subscription(Image, '/camera/image_raw', self.image, qos_profile_sensor_data)
++            for topic, kind, side, message_type in (
++                    ('/sim/scan', 'scan', 'raw', LaserScan),
++                    ('/scan', 'scan', 'output', LaserScan),
++                    ('/front_camera/image_raw', 'image', 'raw', Image),
++                    ('/camera/image_raw', 'image', 'output', Image)):
++                self.create_subscription(message_type, topic,
++                    lambda msg, k=kind, s=side: self.sensor_pair(msg, k, s), qos_profile_sensor_data)
+             self.create_subscription(QualityGrid, '/localization_quality/quality_stats', self.quality, 10)
+             for topic in ('/quality_navigation/diagnostics', '/benchmark/sensor_bridge/diagnostics',
+                           '/localization/adapter_diagnostics', '/localization_quality/diagnostics'):
+@@ -250,6 +269,10 @@ def create_recorder(output, metadata):
+             # Humble rclpy's executor discards publisher MessageInfo. The C++
+             # helper obtains real publisher GIDs; never infer owners from frames.
+             self.create_subscription(String, '/benchmark/tf_authorities', self.tf_audit, 10)
++            self.create_subscription(String, '/benchmark/events', self.dynamic_event,
++                QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
++                           durability=DurabilityPolicy.TRANSIENT_LOCAL))
++            self.events_client = self.create_client(Trigger, '/benchmark/events/start')
+             self.ready_client = self.create_client(GetState, '/bt_navigator/get_state')
+ 
+         def now_seconds(self):
+@@ -286,6 +309,34 @@ def create_recorder(output, metadata):
+             self.counts['commands'] += 1
+             self.log('commands', dict(t=self.now_seconds(), vx=msg.linear.x, wz=msg.angular.z))
+ 
++        def dynamic_event(self, msg):
++            self.event_state = json.loads(msg.data)
++            self.log('dynamic_events', dict(received_ros=self.now_seconds(), **self.event_state))
++
++        def start_events(self):
++            if not self.events_client.wait_for_service(timeout_sec=10.):
++                raise TimeoutError('dynamic event start service unavailable')
++            response = self.future(self.events_client.call_async(Trigger.Request()), 10.)
++            if not response.success:
++                raise RuntimeError('dynamic event start failed: '+response.message)
++            return json.loads(response.message)
++
++        def sensor_pair(self, msg, kind, side):
++            # Pair exact SOURCE stamps; source frames remain fully saved in bag.
++            t = stamp_seconds(msg.header.stamp)
++            key = (kind, msg.header.stamp.sec, msg.header.stamp.nanosec)
++            payload = bytes(msg.data) if kind == 'image' else array('f', msg.ranges).tobytes()
++            entry = self.sensor_pairs.setdefault(key, {})
++            entry[side] = hashlib.sha256(payload).hexdigest()
++            if 'raw' in entry and 'output' in entry:
++                if t-self.last_pair_log.get(kind, -100.) >= .5:
++                    self.log('sensor_pairs', dict(kind=kind, t=t, raw_sha256=entry['raw'],
++                        output_sha256=entry['output'], changed=entry['raw'] != entry['output']))
++                    self.last_pair_log[kind] = t
++                del self.sensor_pairs[key]
++            while len(self.sensor_pairs) > 512:
++                del self.sensor_pairs[next(iter(self.sensor_pairs))]
++
+         def path(self, msg):
+             self.counts['plans'] += 1
+             self.log('plans', dict(t=stamp_seconds(msg.header.stamp), frame=msg.header.frame_id,
+@@ -399,11 +450,41 @@ def create_recorder(output, metadata):
+                 if not client.wait_for_service(timeout_sec=5.):
+                     raise TimeoutError('global costmap parameter service unavailable')
+                 request = GetParameters.Request()
+-                request.names = ['quality_layer.enabled', 'plugins', 'robot_radius']
++                request.names = ['quality_layer.enabled', 'plugins', 'robot_radius',
++                                 'quality_layer.plugin', 'quality_layer.topic']
+                 response = self.future(client.call_async(request), 5.)
+-                enabled, plugins, radius = response.values
++                enabled, plugins, radius, plugin, topic = response.values
+                 return dict(quality_layer_enabled=enabled.bool_value if enabled.type == 1 else None,
+-                            plugins=list(plugins.string_array_value), robot_radius=radius.double_value)
++                            plugins=list(plugins.string_array_value), robot_radius=radius.double_value,
++                            quality_layer_plugin=plugin.string_value, quality_layer_topic=topic.string_value)
++            finally:
++                self.destroy_client(client)
++
++        def fusion_parameters(self):
++            client = self.create_client(GetParameters, '/realtime_evaluator/get_parameters')
++            try:
++                if not client.wait_for_service(timeout_sec=5.):
++                    raise TimeoutError('module-one parameter service unavailable')
++                request = GetParameters.Request()
++                request.names = ['fusion.strategy', 'fusion.model_path', 'fusion.mlp_enabled']
++                strategy, model, enabled = self.future(client.call_async(request), 5.).values
++                return dict(strategy=strategy.string_value, model_path=model.string_value,
++                            mlp_enabled=enabled.bool_value)
++            finally:
++                self.destroy_client(client)
++
++        def cost_parameters(self):
++            client = self.create_client(GetParameters, '/quality_cost_node/get_parameters')
++            try:
++                if not client.wait_for_service(timeout_sec=5.):
++                    raise TimeoutError('quality cost parameter service unavailable')
++                request = GetParameters.Request()
++                request.names = ['mode', 'beta', 'gamma', 'sample_scale', 'age_scale',
++                                 'unknown_risk', 'max_cost', 'source_timeout', 'publish_period']
++                values = self.future(client.call_async(request), 5.).values
++                fields = {1: 'bool_value', 2: 'integer_value', 3: 'double_value', 4: 'string_value'}
++                return {k: getattr(v, fields[v.type]) if v.type in fields else None
++                        for k, v in zip(request.names, values)}
+             finally:
+                 self.destroy_client(client)
+ 
+@@ -489,6 +570,9 @@ def main(argv=None):
+     parser.add_argument('--method', choices=METHODS, default='geometric')
+     parser.add_argument('--phase', choices=('smoke', 'calibration', 'test', 'dynamic'), default='smoke')
+     parser.add_argument('--seed', type=int, default=0)
++    parser.add_argument('--scenario', choices=SCENARIOS)
++    parser.add_argument('--fusion', choices=('rule', 'amcl_mlp'), default='rule')
++    parser.add_argument('--model-path', help='AMCL quality MLP with adjacent matching .report.json')
+     parser.add_argument('--output', required=True)
+     parser.add_argument('--run-id', help='Unique frozen campaign run identifier; default is the output directory name.')
+     parser.add_argument('--ros-domain', type=int, default=78)
+@@ -501,8 +585,22 @@ def main(argv=None):
+     parser.add_argument('--one-way', action='store_true', help='Smoke only; formal missions revisit the start.')
+     parser.add_argument('--no-bag', action='store_true', help='Smoke only; formal trials preserve raw sensor bags.')
+     args = parser.parse_args(argv)
+-    if args.phase == 'dynamic':
+-        parser.error('Dynamic event orchestration is not implemented yet; a static run cannot count as dynamic evidence.')
++    if (args.phase == 'dynamic') != bool(args.scenario):
++        parser.error('--scenario is required exactly for the dynamic phase')
++    if args.phase == 'dynamic' and args.condition != 'normal':
++        parser.error('dynamic scenarios use the frozen normal condition plus registered events')
++    if args.phase == 'calibration' and (args.fusion != 'rule' or args.method != 'geometric'):
++        parser.error('Development acquisition requires geometric navigation and rule fusion')
++    effective_fusion = 'rule' if args.method == 'full_rule' else args.fusion
++    if args.phase in ('test', 'dynamic') and args.method != 'full_rule' and effective_fusion != 'amcl_mlp':
++        parser.error('v2 formal comparisons require the frozen AMCL MLP; use full_rule for its baseline')
++    model_report = None
++    if effective_fusion == 'amcl_mlp':
++        if not args.model_path:
++            parser.error('AMCL MLP requires --model-path from the complete development calibration')
++        from .calibration import validate_model
++        model_report = validate_model(args.model_path)
++        args.model_path = str(Path(args.model_path).resolve())
+     for key in ('startup_timeout', 'sim_timeout', 'wall_timeout'):
+         value = getattr(args, key)
+         if value is not None and (not math.isfinite(value) or value <= 0):
+@@ -528,6 +626,11 @@ def main(argv=None):
+         parser.error('Calibration cannot use the held-out test maps.')
+     if args.phase in ('test', 'dynamic') and metadata['split'] != 'test':
+         parser.error('Test phases require held-out test maps.')
++    dynamic_config = None
++    if args.phase == 'dynamic':
++        dynamic_config = make_dynamic_config(args.scenario, metadata, args.seed)
++        write_json(output/'dynamic_config.json', dynamic_config)
++        write_json(output/'dynamic_sensors.json', dynamic_config['sensor_environment'])
+     start = metadata['start']
+     planned_waypoints = (metadata['calibration_waypoints'] if args.phase == 'calibration'
+                          else metadata['mission_waypoints'])
+@@ -536,8 +639,11 @@ def main(argv=None):
+     budget_key = 'calibration_time_limit_sec' if args.phase == 'calibration' else 'mission_time_limit_sec'
+     sim_budget = args.sim_timeout if args.sim_timeout is not None else metadata[budget_key]
+     wall_budget = args.wall_timeout if args.wall_timeout is not None else max(600., 4*sim_budget)
+-    manifest = dict(schema_version=1, run_id=run_id, phase=args.phase, map_id=args.map_id,
++    manifest = dict(schema_version=2, run_id=run_id, phase=args.phase, map_id=args.map_id,
+         seed=args.seed, condition=args.condition, method=args.method, estimator='AMCL laser localization',
++        fusion=effective_fusion, model_report=model_report,
++        dynamic_config=dynamic_config, scenario=args.scenario,
++        dynamic_recovery_policy='after first pre-release action failure, wait for fixed release and reissue same goal once',
+         seed_scope='Gazebo --seed and sensor timestamp-indexed noise; AMCL random seed not exposed by stock Humble',
+         initial_pose=[start[0]+.2, start[1]+.1, start[2]+.05], initial_sigma_xy=.3,
+         initial_sigma_yaw=.15, spawn_pose=start, frame_transform=dict(x=0., y=0., yaw=0.),
+@@ -559,7 +665,17 @@ def main(argv=None):
+         initial_x=start[0]+.2, initial_y=start[1]+.1, initial_yaw=start[2]+.05,
+         quality_map_resolution=metadata['quality_resolution'], quality_map_width=metadata['quality_width'],
+         quality_map_height=metadata['quality_height'], quality_map_origin_x=metadata['origin'][0],
+-        quality_map_origin_y=metadata['origin'][1])
++        quality_map_origin_y=metadata['origin'][1],
++        fusion_strategy=effective_fusion, fusion_model=args.model_path if effective_fusion == 'amcl_mlp' else '',
++        cost_gamma=2.0 if args.method == 'nonlinear' else 1.0,
++        fusion_mlp_enabled=str(effective_fusion == 'amcl_mlp').lower())
++    if args.method == 'full_rule':
++        launch_args['cost_mode'] = 'full'
++    if dynamic_config:
++        launch_args.update(dynamic_enabled='true', dynamic_scenario=args.scenario,
++            dynamic_metadata=world/'metadata.json', dynamic_config=output/'dynamic_config.json',
++            zones_json=output/'dynamic_sensors.json',
++            require_event_start=str(dynamic_config['require_event_start']).lower())
+     launch_command = ['ros2', 'launch', 'quality_localization_benchmark', 'benchmark.launch.py']+[
+         key+':='+str(value) for key, value in launch_args.items()]
+     write_json(output/'launch_command.json', launch_command)
+@@ -590,9 +706,21 @@ def main(argv=None):
+         graph = recorder.graph(); write_json(output/'graph_ready.json', graph)
+         invalid.extend(audit_graph(graph))
+         navigation_parameters = recorder.navigation_parameters()
++        navigation_parameters['fusion'] = recorder.fusion_parameters()
++        navigation_parameters['cost_mapping'] = recorder.cost_parameters()
++        if (navigation_parameters['cost_mapping']['mode'] != launch_args['cost_mode'] or
++                navigation_parameters['cost_mapping']['gamma'] != launch_args['cost_gamma']):
++            invalid.append('actual_cost_mapping_parameters_mismatch')
++        if navigation_parameters['fusion'] != dict(strategy=effective_fusion,
++                model_path=args.model_path if effective_fusion == 'amcl_mlp' else '',
++                mlp_enabled=effective_fusion == 'amcl_mlp'):
++            invalid.append('actual_fusion_parameters_mismatch')
+         write_json(output/'navigation_parameters.json', navigation_parameters)
+         if navigation_parameters['quality_layer_enabled'] is not (args.method != 'geometric'):
+             invalid.append('navigation_quality_layer_mode_mismatch')
++        if (navigation_parameters['quality_layer_plugin'] != 'quality_nav2_layer::QualityCostLayer' or
++                'quality_layer' not in navigation_parameters['plugins']):
++            invalid.append('actual_quality_layer_plugin_mismatch')
+         for name, entry in manifest['provenance'].items():
+             if isinstance(entry, dict) and 'source_matches_runtime' in entry and not entry['source_matches_runtime']:
+                 invalid.append('source_runtime_mismatch_'+name)
+@@ -607,12 +735,31 @@ def main(argv=None):
+         recorder.mission = True
+         mission_start = recorder.now_seconds()
+         mission_wall_start = time.monotonic()
++        if dynamic_config:
++            event_start = recorder.start_events()
++            recorder.log('events', dict(t=recorder.now_seconds(), event='dynamic_epoch_armed', **event_start))
+         for index, goal in enumerate(planned_waypoints):
+             remaining_sim = sim_budget-(recorder.now_seconds()-mission_start)
+             remaining_wall = wall_budget-(time.monotonic()-mission_wall_start)
+             if min(remaining_sim, remaining_wall) <= 0:
+                 break
+             leg = recorder.navigate(goal, index, remaining_sim, remaining_wall, launch_process)
++            if dynamic_config and not action_completed_within_deadline(leg) and not leg['timeout']:
++                recorder.log('events', dict(t=recorder.now_seconds(), event='dynamic_initial_action_failure', **leg))
++                release = (recorder.event_state or {}).get('scheduled_release_ros')
++                if release is not None and recorder.now_seconds() < release:
++                    while recorder.now_seconds() < release+.5:
++                        recorder.spin(.05)
++                        if (launch_process.poll() is not None or
++                                recorder.now_seconds()-mission_start > sim_budget or
++                                time.monotonic()-mission_wall_start > wall_budget):
++                            raise TimeoutError('dynamic recovery wait exceeded mission budget')
++                    retry = recorder.navigate(goal, index,
++                        sim_budget-(recorder.now_seconds()-mission_start),
++                        wall_budget-(time.monotonic()-mission_wall_start), launch_process)
++                    retry['initial_action_failure'] = leg
++                    retry['mission_start'] = leg['mission_start']
++                    leg = retry
+             legs.append(leg)
+             print(json.dumps(dict(event='leg_finished', run_id=run_id, **leg)), flush=True)
+             if not action_completed_within_deadline(leg):
+@@ -682,6 +829,22 @@ def main(argv=None):
+     estimates = recorder.poses['estimates'] if recorder else []
+     truth = recorder.poses['truth'] if recorder else []
+     motion_audit = truth_motion_audit(truth, mission_start, mission_end, metadata['rectangles'], metadata['robot_collision_radius'])
++    dynamic_summary = None
++    if dynamic_config:
++        dynamic_summary = summarize_dynamic_episode(recorder.event_state if recorder else None,
++            truth, read_jsonl(output/'commands.jsonl'), mission_start, mission_end, metadata)
++        dynamic_summary['route_evidence'] = route_evidence(read_jsonl(output/'plans.jsonl'),
++            recorder.event_state or {} if recorder else {})
++        if args.scenario == 'sensor_recovery':
++            dynamic_summary['sensor_source_pairs'] = sensor_effect(read_jsonl(output/'sensor_pairs.jsonl'),
++                recorder.event_state or {} if recorder else {}, mission_end)
++        write_json(output/'dynamic_summary.json', dynamic_summary)
++        if (not dynamic_summary.get('sequence_completed') or not dynamic_summary.get('event_timing_valid') or
++                not recorder or not recorder.event_state or recorder.event_state.get('valid_evidence') is not True):
++            invalid.append('dynamic_sequence_missing_or_invalid')
++        contacts = dynamic_summary.get('contacts', {}).get('combined_contact_count')
++        if contacts is not None:
++            motion_audit['collision_count'] = contacts
+     if motion_audit['unstable_samples']:
+         invalid.append('robot_unstable_or_out_of_plane')
+     if recorder:
+@@ -712,6 +875,7 @@ def main(argv=None):
+         leg_actions=legs, bag_recorded=not args.no_bag, bag_returncode=bag_returncode,
+         launch_returncode=launch_returncode, bridge_counter_delta=deltas,
+         navigation_parameters=navigation_parameters,
++        fusion=effective_fusion, scenario=args.scenario, dynamic_summary=dynamic_summary,
+         execution_wall_seconds=execution_wall_seconds,
+         truth_motion_audit=motion_audit,
+         bridge_diagnostic_envelope=dict(before=bridge_before_record, after=bridge_after_record,
+@@ -725,6 +889,7 @@ def main(argv=None):
+         quality_coverage = summarize_quality_coverage(read_jsonl(output/'quality_stats.jsonl'),
+             read_jsonl(output/'plans.jsonl'), estimates, truth, metadata, mission_start, mission_end)
+         write_json(output/'quality_coverage.json', quality_coverage)
++        result['quality_coverage'] = quality_coverage
+     result['sensor_fault_counter_delta'] = {}
+     for key in ('scans', 'images', 'faulted_scans', 'faulted_images'):
+         try:
+@@ -740,8 +905,17 @@ def main(argv=None):
+             except (KeyError, ValueError, TypeError):
+                 pass
+     result['actual_module_one_mission_rows'] = len(mission_quality)
++    result['actual_fusion_strategy_counts'] = dict(Counter(r.get('strategy', '') for r in mission_quality))
++    if effective_fusion == 'amcl_mlp' and not result['actual_fusion_strategy_counts'].get('amcl_mlp'):
++        result['invalid_reasons'].append('calibrated_mlp_never_participated')
++        result['valid_evidence'] = False
+     if not mission_quality:
+         result['warnings'].append('no_module_one_quality_during_mission; quality-guided benefit cannot be attributed')
++        result['invalid_reasons'].append('no_actual_module_one_quality_during_mission')
++        result['valid_evidence'] = False
++    if effective_fusion == 'amcl_mlp' and sha256(args.model_path) != model_report['model_sha256']:
++        result['invalid_reasons'].append('calibrated_model_changed_during_run')
++        result['valid_evidence'] = False
+     result['navigation_success'] = result['navigation_success'] and bool(evaluated_legs) and all(
+         leg['navigation_success'] for leg in evaluated_legs)
+     result['success'] = result['navigation_success'] and result['valid_evidence'] and result['pose_metrics_valid']
+diff --git a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/summarize.py b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/summarize.py
+index e5b27eb..a23174d 100644
+--- a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/summarize.py	
++++ b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/summarize.py	
+@@ -21,6 +21,14 @@ METRICS = {
+     'mission_seconds': ('mission_seconds',),
+     'collision_count': ('collision_count',),
+     'wall_seconds': ('wall_seconds',),
++    'estimate_dropout_count': ('estimate_dropout_count',),
++    'pose_exceedance_fraction': ('pose_exceedance_fraction_observed',),
++    'quality_known_grid_median': ('quality_coverage', 'known_fraction', 'median'),
++    'quality_known_trajectory_fraction': ('quality_coverage', 'estimated_trajectory', 'known_fraction_of_mission_time'),
++    'quality_known_planned_length_median': ('quality_coverage', 'plans', 'known_length_fraction', 'median'),
++    'cost_fallback_fraction': ('cost_consumption', 'fallback_fraction'),
++    'dynamic_stop_delay_s': ('dynamic_summary', 'confirmed_closure_motion', 'stop_confirmed_delay_sec'),
++    'dynamic_recovery_delay_s': ('dynamic_summary', 'recovery', 'motion_confirmed_delay_sec'),
+ }
+ 
+ 
+@@ -218,7 +226,7 @@ def summarize_records(plan, records, bootstrap_seed=20260919, draws=2000):
+         for run in selected:
+             key = (run['map_id'], run['seed'], run['condition'], scenario)
+             by_pair.setdefault(key, {})[run['method']] = records.get(run['run_id'])
+-        comparators = ('geometric', 'linear') if scenario else ('geometric', 'linear', 'no_variance', 'no_count', 'no_age')
++        comparators = ('geometric', 'linear') if scenario else ('geometric', 'linear', 'nonlinear', 'no_variance', 'no_count', 'no_age', 'full_rule')
+         for comparator in comparators:
+             comparisons.append(_comparison(by_pair, comparator, bootstrap_seed, draws, scenario))
+     quality = [dict(zip(GROUP_FIELDS, key), relation=summarize_quality_relation(rows),
+diff --git a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/worlds.py b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/worlds.py
+index d226770..3fe7e26 100644
+--- a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/worlds.py	
++++ b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/worlds.py	
+@@ -189,9 +189,21 @@ def write_worlds(directory):
+     (directory/'manifest.json').write_text(json.dumps(dict(layouts=list(LAYOUTS),sha256=hashes),indent=2)+'\n',encoding='utf-8')
+ 
+ 
++def robot_reference():
++    """Locate the shipped module-one robot in source or an installed workspace."""
++    source = Path(__file__).resolve().parents[2]/'localization_quality/simulation/robot/sensor_robot.urdf.xacro'
++    if source.is_file():
++        return source
++    from ament_index_python.packages import get_package_share_directory
++    installed = Path(get_package_share_directory('localization_quality'))/'simulation/robot/sensor_robot.urdf.xacro'
++    if not installed.is_file():
++        raise FileNotFoundError('localization_quality robot resource missing: '+str(installed))
++    return installed
++
++
+ def make_robot(reference, destination):
+     """Reuse sensor intrinsics; replace truth odometry and stabilize actual dynamics."""
+-    tree=ET.parse(reference); root=tree.getroot(); root.set('name','research_robot')
++    tree=ET.parse(reference or robot_reference()); root=tree.getroot(); root.set('name','research_robot')
+     root.find("joint[@name='base_footprint_joint']/origin").set('xyz','0 0 0.10')
+     macro=root.find('{http://www.ros.org/wiki/xacro}macro')
+     macro.find('joint/origin').set('rpy','0 0 0')
+diff --git a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/setup.py b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/setup.py
+index 1ce539e..7a2ba7e 100644
+--- a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/setup.py	
++++ b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/setup.py	
+@@ -19,4 +19,6 @@ setup(name=name, version='0.2.0', packages=[name], data_files=data,
+           'benchmark_runner = quality_localization_benchmark.runner:main',
+           'benchmark_campaign = quality_localization_benchmark.campaign:main',
+           'benchmark_plot = quality_localization_benchmark.render_trial:main',
++          'benchmark_events = quality_localization_benchmark.dynamics:main',
++          'benchmark_calibrate = quality_localization_benchmark.calibration:main',
+       ]})
+diff --git a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/test/test_campaign.py b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/test/test_campaign.py
+index 0d3cb98..fb5c62e 100644
+--- a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/test/test_campaign.py	
++++ b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/test/test_campaign.py	
+@@ -89,14 +89,14 @@ def test_complete_frozen_matrix_and_disjoint_splits():
+     calibration = matrix('calibration')
+     formal = matrix('test')
+     assert len(calibration) == 24
+-    assert len(formal) == 144
+-    assert Counter(r['comparison_group'] for r in formal) == {'main': 72, 'ablation': 72}
++    assert len(formal) == 192
++    assert Counter(r['comparison_group'] for r in formal) == {'main': 96, 'ablation': 72, 'fusion_baseline': 24}
+     assert {r['map_id'] for r in calibration}.isdisjoint({r['map_id'] for r in formal})
+     assert {r['seed'] for r in calibration} == {0, 1, 2}
+     assert {r['seed'] for r in formal} == {100, 101, 102}
+-    assert len({r['run_id'] for r in formal}) == 144
++    assert len({r['run_id'] for r in formal}) == 192
+     groups = Counter((r['map_id'], r['seed'], r['condition']) for r in formal)
+-    assert set(groups.values()) == {6}
++    assert set(groups.values()) == {8}
+     assert matrix('test', 73) == matrix('test', 73)
+     assert matrix('test', 73) != matrix('test', 74)
+     with pytest.raises(ValueError):
+@@ -346,8 +346,8 @@ def test_pose_dropout_is_valid_trial_failure_not_excluded_denominator():
+         records[run['run_id']] = result_for(run, rmse=.01 if dropout else .2,
+                                            success=not dropout, pose_valid=not dropout)
+     summary = summarize_records(plan, records, draws=200)
+-    assert summary['n_planned'] == 144 and summary['n_executed'] == 4
+-    assert summary['n_not_executed'] == 140 and summary['n_invalid_evidence'] == 0
++    assert summary['n_planned'] == 192 and summary['n_executed'] == 4
++    assert summary['n_not_executed'] == 188 and summary['n_invalid_evidence'] == 0
+     assert summary['n_pose_metrics_invalid_valid_evidence'] == 1
+     assert summary['n_qualified_success'] == 3
+     assert summary['n_failed_executed'] == 1 and summary['n_algorithm_failure_valid_evidence'] == 1
+diff --git a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/test/test_worlds.py b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/test/test_worlds.py
+index fb6a76c..980ffae 100644
+--- a/module 2/module_two/ros2_ws/src/quality_localization_benchmark/test/test_worlds.py	
++++ b/module 2/module_two/ros2_ws/src/quality_localization_benchmark/test/test_worlds.py	
+@@ -22,9 +22,7 @@ SOURCE = PACKAGE / 'quality_localization_benchmark/worlds.py'
+ SPEC = importlib.util.spec_from_file_location('benchmark_worlds', SOURCE)
+ worlds = importlib.util.module_from_spec(SPEC)
+ SPEC.loader.exec_module(worlds)
+-WORKSPACE = PACKAGE.parents[3]
+-REFERENCE = (WORKSPACE / 'module_one_reference/localization_quality_final/'
+-             'simulation/robot/sensor_robot.urdf.xacro')
++REFERENCE = worlds.robot_reference()
+ 
+ 
+ def sdf_rectangles(document):

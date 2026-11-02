@@ -441,9 +441,33 @@ def summarize_quality_relation(rows):
     """
     rows = list(rows or [])
     run_ids = sorted({str(row['run_id']) for row in rows if isinstance(row, dict) and row.get('run_id') is not None})
-    return {'schema_version': 1, 'rows': len(rows), 'run_count': len(run_ids),
+    per_run = []
+    for run_id in run_ids:
+        selected = [r for r in rows if isinstance(r, dict) and str(r.get('run_id')) == run_id]
+        per_run.append(dict(run_id=run_id, rows=len(selected), fields={field: {
+            'current': _relation(selected, field, 'error_position_m'),
+            'future_1s': _relation(selected, field, 'future_1s_max_error_m')} for field in QUALITY_FIELDS}))
+    macro = {}
+    for field in QUALITY_FIELDS:
+        macro[field] = {}
+        for scope in ('current', 'future_1s'):
+            values = [r['fields'][field][scope]['spearman_rho'] for r in per_run]
+            finite = [r for r in values if r is not None]
+            bins = []
+            for index in range(10):
+                observed = [r['fields'][field][scope]['bins'][index] for r in per_run]
+                medians = [b['error_median_m'] for b in observed if b['n']]
+                bins.append(dict(lower=index/10, upper=(index+1)/10, n_runs=len(medians),
+                    low_run_count=len(medians) < 3,
+                    median_of_run_error_medians_m=_quantile(medians, .5)))
+            macro[field][scope] = dict(n_runs=len(finite), rho_median=_quantile(finite, .5),
+                negative_direction_runs=sum(r < 0 for r in finite),
+                positive_direction_runs=sum(r > 0 for r in finite), bins=bins)
+    return {'schema_version': 2, 'rows': len(rows), 'run_count': len(run_ids),
             'run_ids': run_ids, 'position_threshold_m': POSITION_THRESHOLD_M,
             'uncertainty_status': 'descriptive_only_no_frame_iid_inference',
+            'statistical_unit': 'complete_run', 'per_run': per_run, 'run_macro': macro,
+            'pooled_fields_interpretation': 'frame-weighted description only; use run_macro/per_run for between-run conclusions',
             'fields': {field: {'current': _relation(rows, field, 'error_position_m'),
                               'future_1s': _relation(rows, field, 'future_1s_max_error_m')}
                        for field in QUALITY_FIELDS}}

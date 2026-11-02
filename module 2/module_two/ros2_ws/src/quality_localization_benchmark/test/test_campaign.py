@@ -89,14 +89,14 @@ def test_complete_frozen_matrix_and_disjoint_splits():
     calibration = matrix('calibration')
     formal = matrix('test')
     assert len(calibration) == 24
-    assert len(formal) == 144
-    assert Counter(r['comparison_group'] for r in formal) == {'main': 72, 'ablation': 72}
+    assert len(formal) == 192
+    assert Counter(r['comparison_group'] for r in formal) == {'main': 96, 'ablation': 72, 'fusion_baseline': 24}
     assert {r['map_id'] for r in calibration}.isdisjoint({r['map_id'] for r in formal})
     assert {r['seed'] for r in calibration} == {0, 1, 2}
     assert {r['seed'] for r in formal} == {100, 101, 102}
-    assert len({r['run_id'] for r in formal}) == 144
+    assert len({r['run_id'] for r in formal}) == 192
     groups = Counter((r['map_id'], r['seed'], r['condition']) for r in formal)
-    assert set(groups.values()) == {6}
+    assert set(groups.values()) == {8}
     assert matrix('test', 73) == matrix('test', 73)
     assert matrix('test', 73) != matrix('test', 74)
     with pytest.raises(ValueError):
@@ -346,8 +346,8 @@ def test_pose_dropout_is_valid_trial_failure_not_excluded_denominator():
         records[run['run_id']] = result_for(run, rmse=.01 if dropout else .2,
                                            success=not dropout, pose_valid=not dropout)
     summary = summarize_records(plan, records, draws=200)
-    assert summary['n_planned'] == 144 and summary['n_executed'] == 4
-    assert summary['n_not_executed'] == 140 and summary['n_invalid_evidence'] == 0
+    assert summary['n_planned'] == 192 and summary['n_executed'] == 4
+    assert summary['n_not_executed'] == 188 and summary['n_invalid_evidence'] == 0
     assert summary['n_pose_metrics_invalid_valid_evidence'] == 1
     assert summary['n_qualified_success'] == 3
     assert summary['n_failed_executed'] == 1 and summary['n_algorithm_failure_valid_evidence'] == 1
@@ -437,3 +437,24 @@ def test_scatter_subsamples_display_only_without_changing_full_statistics():
     assert group['scatter_sample']['stride'] == 10
     assert group['scatter_sample']['n_display_rows'] == 11
     assert [r['q_fused'] for r in group['scatter_sample']['rows']] == [i/10. for i in range(11)]
+
+
+def test_exposure_profile_is_complete_disjoint_and_preserves_standard_matrix():
+    coverage=matrix('test',profile='corridors_exposure_v1')
+    assert len(coverage)==72
+    assert all('scenario' not in r for r in coverage)
+    assert {r['seed'] for r in coverage}=={103,104,105}
+    assert {r['condition'] for r in coverage}=={'visual','laser','combined'}
+    assert {r['map_id'] for r in coverage}=={'test_corridors'}
+    assert len({r['method'] for r in coverage})==8
+    assert not {r['run_id'] for r in coverage}&{r['run_id'] for r in matrix('test')}
+    assert sum(len(matrix(p)) for p in ('calibration','test','dynamic'))==243
+    with pytest.raises(ValueError):matrix('calibration',profile='corridors_exposure_v1')
+
+
+def test_exposure_profile_is_sealed_and_cannot_silently_fall_back_to_standard(tmp_path,roots):
+    output=tmp_path/'coverage'
+    plan=freeze_campaign(output,'test',roots,matrix_profile='corridors_exposure_v1')
+    assert len(load_campaign(output)['runs'])==72
+    assert plan['matrix_profile']=='corridors_exposure_v1'
+    assert matrix('test',profile='corridors_exposure_v1')==plan['runs']

@@ -1,0 +1,49 @@
+{
+  "frozen_sha256": "3e0b1ef8b2effd67ec094899abf3debcecee4a0f0d971e7863dec0bcd167335a",
+  "run_sha256": "a9a780157941c4983bd2842172626ebc67f50bf4324d1b04f0d6d57000f6c83f",
+  "run": {
+    "run_id": "test__test_corridors__combined__s105__geometric",
+    "phase": "test",
+    "map_id": "test_corridors",
+    "seed": 105,
+    "condition": "combined",
+    "method": "geometric",
+    "comparison_group": "exposure_supplement",
+    "sequence": 54
+  },
+  "worker_index": 0,
+  "command": [
+    "/usr/bin/python3",
+    "-m",
+    "quality_localization_benchmark.runner",
+    "--fusion",
+    "amcl_mlp",
+    "--model-path",
+    "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/model_v1/amcl_quality.yaml",
+    "--map-id",
+    "test_corridors",
+    "--condition",
+    "combined",
+    "--seed",
+    "105",
+    "--method",
+    "geometric",
+    "--phase",
+    "test",
+    "--run-id",
+    "test__test_corridors__combined__s105__geometric",
+    "--output",
+    "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/exposure_supplement_v2/runs/test__test_corridors__combined__s105__geometric/artifacts",
+    "--ros-domain",
+    "91",
+    "--gazebo-port",
+    "11591"
+  ],
+  "smoke_gate": {
+    "result_path": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/smoke_full_mlp_01/result.json",
+    "result_sha256": "f14f48a7ec73eeb6fdfd3dd3f533b263f9e3835d6062942228864101d5ce2298",
+    "manifest_path": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/smoke_full_mlp_01/manifest.json",
+    "manifest_sha256": "f1bef2a13cdee9f4e7b11dc887d44c5bb1bd3a3d20926f30ff0958c933bcf5f3"
+  },
+  "started_utc": "2026-11-01T00:36:53.686251+00:00"
+}

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/ld/sitp/sitp/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/calibration.py", line 179, in <module>
+    main()
+  File "/home/ld/sitp/sitp/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/calibration.py", line 152, in main
+    rows, sources = development_rows(args.data_root)  # Fail before writing a model.
+  File "/home/ld/sitp/sitp/module 2/module_two/ros2_ws/src/quality_localization_benchmark/quality_localization_benchmark/calibration.py", line 82, in development_rows
+    raise ValueError(f'complete development matrix required: found {len(identities)}/24 runs')
+ValueError: complete development matrix required: found 0/24 runs

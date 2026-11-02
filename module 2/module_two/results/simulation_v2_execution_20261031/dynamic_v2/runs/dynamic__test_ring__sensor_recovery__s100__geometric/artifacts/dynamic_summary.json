@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "status": "available",
+  "scope": "offline_evaluation_only_no_truth_feedback_or_control",
+  "scenario": "sensor_recovery",
+  "mission_interval": [
+    9.870000000000001,
+    102.18
+  ],
+  "event_timing_valid": true,
+  "event_timing_errors": [],
+  "sequence_completed": true,
+  "motion_window_semantics": "sensor schedule notifications, actual effect unverified",
+  "thresholds": {
+    "linear_stop_mps": 0.02,
+    "angular_stop_radps": 0.05,
+    "stop_confirmation_sec": 1.0,
+    "recovery_confirmation_sec": 0.25,
+    "maximum_truth_gap_sec": 0.1,
+    "late_closure_window_sec": 5.0,
+    "maximum_event_lateness_sec": 0.5,
+    "numerical_speed_tolerance": 1e-09,
+    "interpretation": "preregistered experiment working definitions, not universal safety limits"
+  },
+  "obstacle_timing": {
+    "possible_presence_interval": null,
+    "confirmed_presence_interval": null,
+    "uncertain_intervals": [],
+    "rectangles": [],
+    "interpretation": "request/response times bracket physical mutation; replies are not exact mutation timestamps"
+  },
+  "contacts": {
+    "available": true,
+    "radius_m": 0.31,
+    "geometry": "circular footprint swept along bounded adjacent truth segments in world coordinates",
+    "contact_time_semantics": "whole intersecting sample interval is conservatively counted; gaps may split physical episodes",
+    "static_contact_intervals": [],
+    "dynamic_contact_intervals": [],
+    "combined_contact_intervals": [],
+    "static_contact_count": 0,
+    "dynamic_contact_count": 0,
+    "combined_contact_count": 0,
+    "dynamic_contacts_during_uncertain_physics": [],
+    "dynamic_contacts_during_confirmed_presence": []
+  },
+  "truth_statistics": {
+    "valid_pose_rows": 4626,
+    "invalid_rows": 0,
+    "duplicate_timestamps": 0,
+    "time_reversals": 0
+  },
+  "mission_kinematic_coverage": 1.0,
+  "possible_closure_motion": {
+    "status": "available",
+    "interval": [
+      17.92,
+      37.93
+    ],
+    "covered_seconds": 20.009999999999998,
+    "missing_seconds": 0.0,
+    "coverage": 1.0,
+    "maximum_linear_speed_mps": 0.4006442814670195,
+    "maximum_angular_speed_radps": 0.3683894397158806,
+    "moving_seconds": 20.009999999999998,
+    "stopped_seconds": 0,
+    "moving_fraction_of_observed_time": 1.0,
+    "stopped_intervals": [],
+    "moving_intervals": [
+      [
+        17.92,
+        37.93
+      ]
+    ],
+    "first_sustained_stop": null,
+    "stop_onset_delay_sec": null,
+    "stop_confirmed_delay_sec": null
+  },
+  "confirmed_closure_motion": {
+    "status": "available",
+    "interval": [
+      17.92,
+      37.93
+    ],
+    "covered_seconds": 20.009999999999998,
+    "missing_seconds": 0.0,
+    "coverage": 1.0,
+    "maximum_linear_speed_mps": 0.4006442814670195,
+    "maximum_angular_speed_radps": 0.3683894397158806,
+    "moving_seconds": 20.009999999999998,
+    "stopped_seconds": 0,
+    "moving_fraction_of_observed_time": 1.0,
+    "stopped_intervals": [],
+    "moving_intervals": [
+      [
+        17.92,
+        37.93
+      ]
+    ],
+    "first_sustained_stop": null,
+    "stop_onset_delay_sec": null,
+    "stop_confirmed_delay_sec": null
+  },
+  "late_closure_motion": {
+    "status": "available",
+    "interval": [
+      32.93,
+      37.93
+    ],
+    "covered_seconds": 5.0,
+    "missing_seconds": 0.0,
+    "coverage": 1.0,
+    "maximum_linear_speed_mps": 0.39992944183113455,
+    "maximum_angular_speed_radps": 0.36622854409106115,
+    "moving_seconds": 5.0,
+    "stopped_seconds": 0,
+    "moving_fraction_of_observed_time": 1.0,
+    "stopped_intervals": [],
+    "moving_intervals": [
+      [
+        32.93,
+        37.93
+      ]
+    ],
+    "first_sustained_stop": null,
+    "stop_onset_delay_sec": null,
+    "stop_confirmed_delay_sec": null
+  },
+  "closure_commands": {
+    "status": "available",
+    "messages": 77,
+    "nonzero_messages": 77,
+    "nonzero_seconds": 20.009999999999998,
+    "covered_seconds": 20.009999999999998,
+    "coverage": 1.0,
+    "maximum_abs_linear_command_mps": 0.40000000000000013,
+    "maximum_abs_angular_command_radps": 0.375,
+    "invalid_rows": 0,
+    "time_reversals": 0,
+    "maximum_hold_sec": 0.5,
+    "interpretation": "command evidence only; nonzero command does not establish physical motion"
+  },
+  "late_closure_commands": {
+    "status": "available",
+    "messages": 20,
+    "nonzero_messages": 20,
+    "nonzero_seconds": 5.0,
+    "covered_seconds": 5.0,
+    "coverage": 1.0,
+    "maximum_abs_linear_command_mps": 0.40000000000000013,
+    "maximum_abs_angular_command_radps": 0.375,
+    "invalid_rows": 0,
+    "time_reversals": 0,
+    "maximum_hold_sec": 0.5,
+    "interpretation": "command evidence only; nonzero command does not establish physical motion"
+  },
+  "already_stopped_before_activation": false,
+  "recovery": {
+    "release_confirmed_ros": 37.93,
+    "window": [
+      37.93,
+      102.18
+    ],
+    "first_sustained_motion_interval": [
+      37.93,
+      54.238
+    ],
+    "motion_onset_delay_sec": 0.0,
+    "motion_confirmed_delay_sec": 0.25,
+    "stopped_for_one_second_before_release": false,
+    "kinematics": {
+      "status": "available",
+      "interval": [
+        37.93,
+        102.18
+      ],
+      "covered_seconds": 64.25,
+      "missing_seconds": 0.0,
+      "coverage": 1.0,
+      "maximum_linear_speed_mps": 0.4021683526097853,
+      "maximum_angular_speed_radps": 1.4711261320993028,
+      "moving_seconds": 62.827999999999996,
+      "stopped_seconds": 1.4220000000000113,
+      "moving_fraction_of_observed_time": 0.9778677042801556,
+      "stopped_intervals": [
+        [
+          54.238,
+          55.018
+        ],
+        [
+          101.538,
+          102.18
+        ]
+      ],
+      "moving_intervals": [
+        [
+          37.93,
+          54.238
+        ],
+        [
+          55.018,
+          101.538
+        ]
+      ],
+      "first_sustained_stop": null,
+      "stop_onset_delay_sec": null,
+      "stop_confirmed_delay_sec": null
+    }
+  },
+  "sensor_effect_evidence": {
+    "applicable": true,
+    "actual_sensor_effect_verified": false,
+    "status": "requires_independent_bridge_counters_and_source_frames",
+    "scheduled_window": [
+      17.91,
+      37.91
+    ],
+    "boundary_records": [
+      {
+        "index": 0,
+        "kind": "sensor_fault_begin",
+        "offset_sec": 8.0,
+        "state": "succeeded",
+        "requested_ros": 17.92,
+        "succeeded_ros": 17.92,
+        "finished_ros": 17.92,
+        "success": true,
+        "service_message": "sensor_schedule_boundary_reached_not_frame_receipt",
+        "request_lateness_sec": 0.010000000000001563,
+        "response_lateness_sec": 0.010000000000001563
+      },
+      {
+        "index": 1,
+        "kind": "sensor_fault_end",
+        "offset_sec": 28.0,
+        "state": "succeeded",
+        "requested_ros": 37.93,
+        "succeeded_ros": 37.93,
+        "finished_ros": 37.93,
+        "success": true,
+        "service_message": "sensor_schedule_boundary_reached_not_frame_receipt",
+        "request_lateness_sec": 0.020000000000003126,
+        "response_lateness_sec": 0.020000000000003126
+      }
+    ],
+    "required_evidence": [
+      "faulted scan/image counts during epoch+8..28",
+      "paired raw/output source frames show registered perturbation and subsequent recovery",
+      "no unplanned passthrough, clock reset, or missing bridge diagnostic coverage"
+    ],
+    "interpretation": "event-state success alone never establishes sensor degradation or recovery"
+  },
+  "route_evidence": {
+    "plan_publications": 43,
+    "topology_observations": [
+      {
+        "t": 10.09,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 12.280000000000001,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 14.450000000000001,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 16.67,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 18.85,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 20.96,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 23.07,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 25.26,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 54.84,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 56.88,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 58.790000000000006,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 60.99,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 63.220000000000006,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 65.43,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 67.61,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 69.79,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 71.98,
+        "route": [
+          "top"
+        ]
+      }
+    ],
+    "route_switches": [
+      {
+        "t": 54.84,
+        "before": [
+          "bottom"
+        ],
+        "after": [
+          "top"
+        ]
+      }
+    ],
+    "switches_during_event": [],
+    "observed_detour": false,
+    "scope": "test_ring x=0 crossing topology; repeated plans alone do not count as replanning"
+  },
+  "sensor_source_pairs": {
+    "verified": true,
+    "status": "verified",
+    "groups": [
+      {
+        "kind": "scan",
+        "phase": "before",
+        "paired_frames": 15,
+        "changed_frames": 0,
+        "changed_fraction": 0.0
+      },
+      {
+        "kind": "scan",
+        "phase": "during",
+        "paired_frames": 37,
+        "changed_frames": 37,
+        "changed_fraction": 1.0
+      },
+      {
+        "kind": "scan",
+        "phase": "after",
+        "paired_frames": 117,
+        "changed_frames": 0,
+        "changed_fraction": 0.0
+      },
+      {
+        "kind": "image",
+        "phase": "before",
+        "paired_frames": 15,
+        "changed_frames": 0,
+        "changed_fraction": 0.0
+      },
+      {
+        "kind": "image",
+        "phase": "during",
+        "paired_frames": 36,
+        "changed_frames": 36,
+        "changed_fraction": 1.0
+      },
+      {
+        "kind": "image",
+        "phase": "after",
+        "paired_frames": 120,
+        "changed_frames": 0,
+        "changed_fraction": 0.0
+      }
+    ],
+    "pairing": "identical raw/output source timestamps; payload SHA-256",
+    "meaning": "actual Gazebo measurements changed and returned to passthrough; no claim about AMCL error"
+  }
+}

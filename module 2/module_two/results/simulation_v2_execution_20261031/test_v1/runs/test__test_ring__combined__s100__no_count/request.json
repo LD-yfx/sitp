@@ -1,0 +1,49 @@
+{
+  "frozen_sha256": "889bf4166e3a91d67c7fd93315cab932edc40441f911896e623df6831ea654f0",
+  "run_sha256": "757dc681e5b99565427c6b9f4def5d717a5c9941ff74a0d4883ffabb42e9152b",
+  "run": {
+    "run_id": "test__test_ring__combined__s100__no_count",
+    "phase": "test",
+    "map_id": "test_ring",
+    "seed": 100,
+    "condition": "combined",
+    "method": "no_count",
+    "comparison_group": "ablation",
+    "sequence": 182
+  },
+  "worker_index": 0,
+  "command": [
+    "/usr/bin/python3",
+    "-m",
+    "quality_localization_benchmark.runner",
+    "--fusion",
+    "amcl_mlp",
+    "--model-path",
+    "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/model_v1/amcl_quality.yaml",
+    "--map-id",
+    "test_ring",
+    "--condition",
+    "combined",
+    "--seed",
+    "100",
+    "--method",
+    "no_count",
+    "--phase",
+    "test",
+    "--run-id",
+    "test__test_ring__combined__s100__no_count",
+    "--output",
+    "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/test_v1/runs/test__test_ring__combined__s100__no_count/artifacts",
+    "--ros-domain",
+    "85",
+    "--gazebo-port",
+    "11585"
+  ],
+  "smoke_gate": {
+    "result_path": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/smoke_full_mlp_01/result.json",
+    "result_sha256": "f14f48a7ec73eeb6fdfd3dd3f533b263f9e3835d6062942228864101d5ce2298",
+    "manifest_path": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/smoke_full_mlp_01/manifest.json",
+    "manifest_sha256": "f1bef2a13cdee9f4e7b11dc887d44c5bb1bd3a3d20926f30ff0958c933bcf5f3"
+  },
+  "started_utc": "2026-10-31T17:11:23.047410+00:00"
+}

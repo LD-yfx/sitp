@@ -73,6 +73,34 @@ def make_dynamic_config(scenario,metadata,seed=42):
                     speed_bound_mps=speed,robot_radius_m=radius,clearance_margin_m=margin))
 
 
+def make_development_config(plan, metadata, seed):
+    """Explicit supplementary development mechanism probe, never a formal case."""
+    if metadata.get('split') != 'development' or plan.get('map_id') != metadata.get('map_id'):
+        raise ValueError('supplementary event plans require their registered development map')
+    if seed != plan.get('seed') or plan.get('scenario') not in ('partial_block','full_block'):
+        raise ValueError('development plan scenario/seed mismatch')
+    if 'development' not in plan.get('scope',''):
+        raise ValueError('development scope must be explicit')
+    events = plan['events']; activation, release = [float(e['offset_sec']) for e in events]
+    if not all(math.isfinite(v) for v in (activation,release)) or not 0 < activation < release:
+        raise ValueError('finite increasing fixed event times required')
+    rectangles = events[0]['rectangles']; start = metadata['start']; bounds = metadata['bounds']
+    if not rectangles:raise ValueError('physical development probe requires a barrier')
+    for a,b,c,d in rectangles:
+        if not all(math.isfinite(v) for v in (a,b,c,d)) or not (bounds[0]<=a<b<=bounds[1] and bounds[2]<=c<d<=bounds[3]):
+            raise ValueError('barrier must lie within registered world bounds')
+    distance = min(math.hypot(max(a-start[0],start[0]-b,0),max(c-start[1],start[1]-d,0))
+                   for a,b,c,d in rectangles)
+    margin = distance-.32-.4*activation
+    if margin <= 0:raise ValueError('barrier intersects fixed-start reachable envelope')
+    return dict(version=1,scope=plan['scope'],scenario=plan['scenario'],map_id=metadata['map_id'],seed=seed,
+        activation_offset_sec=activation,release_offset_sec=release,rectangles=copy.deepcopy(rectangles),
+        model_name='development_'+plan['scenario'],require_event_start=False,
+        sensor_environment=dict(version=1,seed=seed,zones=[],events=[]),
+        registered_plan_sha256=hashlib.sha256(json.dumps(plan,sort_keys=True).encode()).hexdigest(),
+        spawn_safety=dict(method='fixed_start_reachability_bound_no_runtime_pose',clearance_margin_m=margin))
+
+
 def obstacle_sdf(config):
     """One static Gazebo model whose collision boxes are the registered bounds."""
     if not config['rectangles']:
@@ -223,6 +251,78 @@ class EventSchedule:
             sensor_timing='boundary notifications only; processed sensor frames verify actual perturbation')
 
 
+class PausedGazeboMutation:
+    """Wall-driven pause/mutate/resume transaction with mandatory resume cleanup.
+
+    No sampled robot state is accepted. Physical source time is frozen only
+    while Gazebo's asynchronous entity service commits the registered change.
+    Wall durations are recorded and never count as source-time robot stops.
+    """
+    def __init__(self, schedule, index, request_phase, source_now, wall_now=time.monotonic,
+                 timeout_sec=5.):
+        self.schedule, self.index = schedule, index
+        self.request_phase, self.source_now, self.wall_now = request_phase, source_now, wall_now
+        self.timeout_sec = timeout_sec
+        self.started_wall = wall_now()
+        self.success = False
+        self.message = 'mutation_not_confirmed'
+        self.done = False
+        self.phase = None
+        self._request('pause')
+
+    def _request(self, phase):
+        self.phase = phase
+        self.deadline = self.wall_now()+self.timeout_sec
+        self.schedule.record('physical_transaction_phase', self.source_now(), index=self.index,
+                             phase=phase, elapsed_wall_sec=self.wall_now()-self.started_wall)
+        try:
+            self.future = self.request_phase(phase)
+        except Exception as error:
+            self._failed('request_exception: '+str(error))
+
+    def _finish(self, resumed):
+        now = self.source_now()
+        self.schedule.record('physical_transaction_finished', now, index=self.index,
+            resumed=bool(resumed), elapsed_wall_sec=self.wall_now()-self.started_wall,
+            mutation_confirmed=bool(self.success))
+        self.schedule.finished(self.index, now, self.success and resumed, self.message)
+        self.done = True
+
+    def _failed(self, message):
+        self.success = False
+        self.message = self.phase+'_'+message
+        if self.phase == 'resume':
+            self.schedule.invalid_reasons.append('physics_resume_not_confirmed')
+            self._finish(False)
+        else:
+            # Even a pause timeout has unknown effect; always request unpause.
+            self._request('resume')
+
+    def poll(self):
+        if self.done:
+            return True
+        if not self.future.done():
+            if self.wall_now() >= self.deadline:
+                self._failed('service_timeout_effect_unknown')
+            return self.done
+        try:
+            response = self.future.result()
+            if self.phase == 'mutate':
+                self.success = bool(response.success)
+                self.message = str(response.status_message)
+                self.schedule.record('physical_mutation_reply', self.source_now(), index=self.index,
+                    success=self.success, message=self.message,
+                    elapsed_wall_sec=self.wall_now()-self.started_wall)
+                self._request('resume')
+            elif self.phase == 'pause':
+                self._request('mutate')
+            else:
+                self._finish(True)
+        except Exception as error:
+            self._failed('response_exception: '+str(error))
+        return self.done
+
+
 def create_node():
     import rclpy
     from rclpy.callback_groups import ReentrantCallbackGroup
@@ -232,18 +332,22 @@ def create_node():
     from rclpy.task import Future
     from gazebo_msgs.srv import SpawnEntity,DeleteEntity
     from std_msgs.msg import String
-    from std_srvs.srv import Trigger
+    from std_srvs.srv import Trigger,Empty
 
     class BenchmarkEvents(Node):
         def __init__(self):
             super().__init__('benchmark_events')
-            defaults=dict(scenario='partial_block',metadata='',config='',service_timeout_sec=5.,max_event_lateness_sec=.5)
+            defaults=dict(scenario='partial_block',metadata='',config='',development_plan='',service_timeout_sec=5.,max_event_lateness_sec=.5)
             for key,value in defaults.items():
                 self.declare_parameter(key,value)
             p={key:self.get_parameter(key).value for key in defaults}
             metadata=json.loads(Path(p['metadata']).read_text(encoding='utf-8'))
             loaded=json.loads(Path(p['config']).read_text(encoding='utf-8')) if p['config'] else None
-            config=make_dynamic_config(p['scenario'],metadata,loaded['seed'] if loaded else 42)
+            if p['development_plan']:
+                plan=json.loads(Path(p['development_plan']).read_text())
+                config=make_development_config(plan,metadata,loaded['seed'] if loaded else plan['seed'])
+            else:
+                config=make_dynamic_config(p['scenario'],metadata,loaded['seed'] if loaded else 42)
             if loaded is not None and loaded!=config:
                 raise ValueError('dynamic configuration differs from the frozen generator')
             if not math.isfinite(p['service_timeout_sec']) or p['service_timeout_sec']<=0:
@@ -259,10 +363,12 @@ def create_node():
             self.bridge_client=self.create_client(Trigger,'/benchmark/sensor_bridge/start_events')
             self.spawn_client=self.create_client(SpawnEntity,'/spawn_entity')
             self.delete_client=self.create_client(DeleteEntity,'/delete_entity')
+            self.pause_client=self.create_client(Empty,'/pause_physics')
+            self.resume_client=self.create_client(Empty,'/unpause_physics')
             qos=QoSProfile(depth=1,reliability=ReliabilityPolicy.RELIABLE,durability=DurabilityPolicy.TRANSIENT_LOCAL)
             self.publisher=self.create_publisher(String,'/benchmark/events',qos)
             self.steady_clock=Clock(clock_type=ClockType.STEADY_TIME)
-            self.step_timer=self.create_timer(.02,self.step,clock=self.steady_clock)
+            self.step_timer=self.create_timer(.01,self.step,clock=self.steady_clock)
             self.state_timer=self.create_timer(.25,self.publish_state,clock=self.steady_clock)
             self.runtime_hash=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
             self.get_logger().info('Fixed dynamic events; no truth, quality, estimator or costmap connection')
@@ -273,7 +379,9 @@ def create_node():
         def publish_state(self):
             state=self.schedule.state(self.now())
             state.update(start_pending=bool(self.arm_pending),runtime_module_sha256=self.runtime_hash,
-                         runtime_module_path=str(Path(__file__).resolve()))
+                         runtime_module_path=str(Path(__file__).resolve()),
+                         physical_transaction_phase=self.pending.phase if self.pending else None,
+                         event_commit_policy='pause_physics_mutate_resume_physics')
             message=String();message.data=json.dumps(state,separators=(',',':'),allow_nan=False)
             self.publisher.publish(message)
 
@@ -345,23 +453,11 @@ def create_node():
             now=self.now()
             self.schedule.observe_clock(now)
             if self.pending is not None:
-                pending=self.pending
-                if pending['future'].done():
-                    try:
-                        response=pending['future'].result()
-                        self.schedule.finished(pending['index'],now,bool(response.success),response.status_message)
-                    except Exception as error:
-                        self.schedule.finished(pending['index'],now,False,'service_exception: '+str(error))
-                    self.pending=None
-                    self.publish_state()
-                elif time.monotonic()>=pending['deadline']:
-                    # The actual mutation may have happened despite a lost
-                    # reply; report unknown effect and invalidate the trial.
-                    self.schedule.finished(pending['index'],now,False,'service_timeout_effect_unknown')
-                    self.pending=None
-                    self.publish_state()
-                else:
+                if not self.pending.poll():
                     return
+                self.pending=None
+                self.publish_state()
+                now=self.now()
             index=self.schedule.next_due(now)
             if index is None:
                 return
@@ -372,7 +468,7 @@ def create_node():
                 self.publish_state()
                 return
             client=self.spawn_client if index==0 else self.delete_client
-            if not client.service_is_ready():
+            if not all(c.service_is_ready() for c in (client,self.pause_client,self.resume_client)):
                 # Bound missing services in source time as well; waiting does
                 # not shift the preregistered event or its epoch.
                 due=self.schedule.epoch+event['offset_sec']
@@ -390,10 +486,12 @@ def create_node():
             else:
                 request=DeleteEntity.Request();request.name=self.schedule.config['model_name']
             self.schedule.requested(index,now)
-            try:
-                self.pending=dict(index=index,future=client.call_async(request),deadline=time.monotonic()+self.service_timeout)
-            except Exception as error:
-                self.schedule.finished(index,now,False,'service_request_failed: '+str(error))
+            def request_phase(phase):
+                if phase=='pause':return self.pause_client.call_async(Empty.Request())
+                if phase=='resume':return self.resume_client.call_async(Empty.Request())
+                return client.call_async(request)
+            self.pending=PausedGazeboMutation(self.schedule,index,request_phase,self.now,
+                                              timeout_sec=self.service_timeout)
             self.publish_state()
 
     return BenchmarkEvents()

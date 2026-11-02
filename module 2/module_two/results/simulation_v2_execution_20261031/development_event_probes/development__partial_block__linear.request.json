@@ -1,0 +1,33 @@
+{
+  "command": [
+    "/usr/bin/python3",
+    "-m",
+    "quality_localization_benchmark.runner",
+    "--map-id",
+    "dev_asymmetric",
+    "--phase",
+    "smoke",
+    "--scenario",
+    "partial_block",
+    "--development-event-plan",
+    "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_detour_execution_plan.json",
+    "--method",
+    "linear",
+    "--fusion",
+    "amcl_mlp",
+    "--model-path",
+    "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/model_v1/amcl_quality.yaml",
+    "--seed",
+    "0",
+    "--run-id",
+    "development__partial_block__linear",
+    "--output",
+    "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/development_event_probes/development__partial_block__linear",
+    "--ros-domain",
+    "89",
+    "--gazebo-port",
+    "11589"
+  ],
+  "plan_sha256": "379c72d980067acff7d26a7c06ca6810b20441870043e70c4da788072ff95d9b",
+  "scope": "additional development mechanism demonstration; excluded from 243 formal runs and test parameter selection"
+}

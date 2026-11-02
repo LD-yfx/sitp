@@ -47,9 +47,15 @@ def test_cpp_audit_matches_endpoint_gid_and_retains_exited_duplicate(monkeypatch
     log = (tmp_path / 'audit.log').open('w')
     process = subprocess.Popen([str(binary)], stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 
-    def wait(predicate):
+    def wait(predicate, publish=None):
         until = time.monotonic() + 5.
+        next_publication = 0.
         while not predicate() and time.monotonic() < until:
+            # /tf is a volatile best-effort stream. Discovery counts do not
+            # guarantee delivery of the first one-shot sample. Exercise the
+            # real stream while retaining the same deadline and assertions.
+            if publish is not None and time.monotonic() >= next_publication:
+                publish(); next_publication = time.monotonic() + .1
             executor.spin_once(timeout_sec=.02)
             assert process.poll() is None, (tmp_path / 'audit.log').read_text()
         assert predicate(), 'No matching C++ TF provenance event'
@@ -60,9 +66,11 @@ def test_cpp_audit_matches_endpoint_gid_and_retains_exited_duplicate(monkeypatch
                     for info in receiver.get_publishers_info_by_topic('/tf')}
         assert all(len(gid) == 48 for gid in expected.values())
         pub_a.publish(transform('/audit_map', '/audit_odom'))
-        wait(lambda: reports and reports[-1]['tf_authorities'].get('audit_map->audit_odom') == [expected['audit_owner_a']])
+        wait(lambda: reports and reports[-1]['tf_authorities'].get('audit_map->audit_odom') == [expected['audit_owner_a']],
+             lambda: pub_a.publish(transform('/audit_map', '/audit_odom')))
         pub_b.publish(transform('/audit_map', '/audit_odom'))
-        wait(lambda: len(reports[-1]['tf_authorities'].get('audit_map->audit_odom', [])) == 2)
+        wait(lambda: len(reports[-1]['tf_authorities'].get('audit_map->audit_odom', [])) == 2,
+             lambda: pub_b.publish(transform('/audit_map', '/audit_odom')))
         owner_b.destroy_publisher(pub_b)
         old_reports = len(reports)
         wait(lambda: len(reports) >= old_reports + 2)

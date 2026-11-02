@@ -1,0 +1,42 @@
+{
+  "scope": "additional development mechanism demonstration; excluded from 243 formal runs and test parameter selection",
+  "map_id": "dev_asymmetric",
+  "seed": 0,
+  "methods": [
+    "geometric",
+    "linear",
+    "full"
+  ],
+  "fusion": "amcl_mlp",
+  "model_sha256": "ac0d84d20189dbf5757cd9b964f88d20290a0da304c8c6823489d248503f95de",
+  "events": [
+    {
+      "kind": "spawn_obstacle",
+      "offset_sec": 8.0,
+      "rectangles": [
+        [
+          -0.15,
+          0.15,
+          -3.8,
+          3.8
+        ]
+      ]
+    },
+    {
+      "kind": "delete_obstacle",
+      "offset_sec": 70.0
+    }
+  ],
+  "safety": {
+    "nominal_start": [
+      -4.6,
+      0.0
+    ],
+    "maximum_speed_mps": 0.4,
+    "radius_m": 0.32,
+    "nominal_clearance_margin_m": 1.088958667638493
+  },
+  "reason": "Development coverage probe registered before any long-closure outcome: retain the formal short-closure cohort unchanged; hold a physical barrier until the robot can approach, observe bounded stop and fixed-time recovery. No scoring/model/controller tuning.",
+  "scenario": "full_block",
+  "registration_note": "Additional three development runs, outside 243 formal cases, identical frozen model and navigation parameters; source-time stop threshold unchanged."
+}

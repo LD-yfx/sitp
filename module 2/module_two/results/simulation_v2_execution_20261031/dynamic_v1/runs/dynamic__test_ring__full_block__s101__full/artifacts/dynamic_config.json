@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "scenario": "full_block",
+  "map_id": "test_ring",
+  "seed": 101,
+  "activation_offset_sec": 8.0,
+  "release_offset_sec": 28.0,
+  "model_name": "benchmark_full_block",
+  "rectangles": [
+    [
+      -0.15,
+      0.15,
+      -5.8,
+      5.8
+    ]
+  ],
+  "require_event_start": false,
+  "sensor_environment": {
+    "version": 1,
+    "seed": 101,
+    "zones": [],
+    "events": []
+  },
+  "spawn_safety": {
+    "method": "fixed_start_reachability_bound_no_runtime_pose",
+    "nominal_start": [
+      -6.3,
+      -2.6
+    ],
+    "assumed_no_pre_epoch_motion": true,
+    "speed_bound_mps": 0.4,
+    "robot_radius_m": 0.32,
+    "clearance_margin_m": 2.629999999999999
+  }
+}

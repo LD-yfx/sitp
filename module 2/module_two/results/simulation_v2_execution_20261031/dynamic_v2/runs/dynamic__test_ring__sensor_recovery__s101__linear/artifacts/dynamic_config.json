@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "scenario": "sensor_recovery",
+  "map_id": "test_ring",
+  "seed": 101,
+  "activation_offset_sec": 8.0,
+  "release_offset_sec": 28.0,
+  "model_name": "benchmark_sensor_recovery",
+  "rectangles": [],
+  "require_event_start": true,
+  "sensor_environment": {
+    "version": 1,
+    "seed": 101,
+    "zones": [
+      {
+        "name": "dynamic_measurement_environment",
+        "bounds": [
+          -8,
+          8,
+          -6,
+          6
+        ],
+        "laser_sigma": 0.0,
+        "dropout": 0.0,
+        "visual_blur": 0,
+        "exposure": 1.0
+      }
+    ],
+    "events": [
+      {
+        "zone": "dynamic_measurement_environment",
+        "start": 8.0,
+        "end": 28.0,
+        "laser_sigma": 0.08,
+        "dropout": 0.45,
+        "visual_blur": 9,
+        "exposure": 0.35
+      }
+    ]
+  },
+  "spawn_safety": {
+    "method": "fixed_start_reachability_bound_no_runtime_pose",
+    "nominal_start": [
+      -6.3,
+      -2.6
+    ],
+    "assumed_no_pre_epoch_motion": true,
+    "speed_bound_mps": 0.4,
+    "robot_radius_m": 0.32,
+    "clearance_margin_m": null
+  }
+}

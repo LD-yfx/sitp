@@ -1,0 +1,52 @@
+{
+  "frozen_sha256": "1cbea83de8bccf2333cb0738be1c1e71f35fc65ce1314b0c0eb03ee8aadf0ad9",
+  "run_sha256": "b5bc2f1ddd08a2f80ade06f0a68924c1d505a68bd2cd537f7c7d7396ca4c92de",
+  "run": {
+    "run_id": "dynamic__test_ring__partial_block__s102__geometric",
+    "phase": "dynamic",
+    "map_id": "test_ring",
+    "seed": 102,
+    "condition": "normal",
+    "scenario": "partial_block",
+    "method": "geometric",
+    "comparison_group": "dynamic",
+    "sequence": 4
+  },
+  "worker_index": 0,
+  "command": [
+    "/usr/bin/python3",
+    "-m",
+    "quality_localization_benchmark.runner",
+    "--fusion",
+    "amcl_mlp",
+    "--model-path",
+    "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/model_v1/amcl_quality.yaml",
+    "--map-id",
+    "test_ring",
+    "--condition",
+    "normal",
+    "--seed",
+    "102",
+    "--method",
+    "geometric",
+    "--phase",
+    "dynamic",
+    "--scenario",
+    "partial_block",
+    "--run-id",
+    "dynamic__test_ring__partial_block__s102__geometric",
+    "--output",
+    "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/dynamic_v2/runs/dynamic__test_ring__partial_block__s102__geometric/artifacts",
+    "--ros-domain",
+    "87",
+    "--gazebo-port",
+    "11587"
+  ],
+  "smoke_gate": {
+    "result_path": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/smoke_full_mlp_01/result.json",
+    "result_sha256": "f14f48a7ec73eeb6fdfd3dd3f533b263f9e3835d6062942228864101d5ce2298",
+    "manifest_path": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/smoke_full_mlp_01/manifest.json",
+    "manifest_sha256": "f1bef2a13cdee9f4e7b11dc887d44c5bb1bd3a3d20926f30ff0958c933bcf5f3"
+  },
+  "started_utc": "2026-10-31T17:28:43.936840+00:00"
+}

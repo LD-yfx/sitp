@@ -1,0 +1,42 @@
+{
+  "model_sha256": "ac0d84d20189dbf5757cd9b964f88d20290a0da304c8c6823489d248503f95de",
+  "constant": 0.7494760422465727,
+  "constant_origin": "equal-run mean target of D seeds 0/1 only",
+  "training_run_count": 16,
+  "model_parameters_changed": false,
+  "test_data_used_to_choose_constant": false,
+  "diagnostic_registered_after_primary_test": true,
+  "unit": "complete_run",
+  "groups": [
+    {
+      "cohort": "exposure_analysis_resolved",
+      "phase": "test",
+      "map_id": "test_corridors",
+      "condition": "combined",
+      "n_runs": 24,
+      "mean_run_mlp_mse": 0.022779848214560666,
+      "mean_run_constant_mse": 0.007436761681133912,
+      "mean_run_difference_mlp_minus_constant": 0.015343086533426753
+    },
+    {
+      "cohort": "exposure_analysis_resolved",
+      "phase": "test",
+      "map_id": "test_corridors",
+      "condition": "laser",
+      "n_runs": 24,
+      "mean_run_mlp_mse": 0.011613158885275527,
+      "mean_run_constant_mse": 0.007550107897405397,
+      "mean_run_difference_mlp_minus_constant": 0.00406305098787013
+    },
+    {
+      "cohort": "exposure_analysis_resolved",
+      "phase": "test",
+      "map_id": "test_corridors",
+      "condition": "visual",
+      "n_runs": 24,
+      "mean_run_mlp_mse": 0.014664698237020766,
+      "mean_run_constant_mse": 0.011251358228739981,
+      "mean_run_difference_mlp_minus_constant": 0.0034133400082807844
+    }
+  ]
+}

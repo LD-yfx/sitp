@@ -1,10 +1,14 @@
 # 模块二定位质量感知导航
 
+**2026-11-02 目录整理：** 项目工作区、日志和归档已集中到项目根目录。默认运行工作区为 `../../runtime/ros2_ws`，历史副本与交付归档位于 `../../local_artifacts/`；参见[项目文件索引](../../项目文件索引.md)。
+
 本工作区把模块一的定位质量转换成导航软代价，并接入 ROS2 Humble / Nav2。实现方案和研究边界见 [实施方案](docs/implementation_plan.md)。质量代价永远不能清除障碍物或把未知占据空间变成已知可通区域。
 
-**2026-09-19 整合修正版：解压后先读 [本次调整与运行说明](docs/release_notes.md)。** 已加入 Gazebo 实际图像/激光、编码器里程计、独立 AMCL 定位与数据完整性审计，完成 WSL 往返复测。最新结果见 [独立定位测试报告](results/research/runner_smoke_02/result.json)。
+**2026-11-01 独立全仿真验证：** [验收记录](docs/simulation_v2_acceptance.md)、[可执行复现入口](docs/simulation_v2_reproduction.md)、[实际数据与结果](results/simulation_v2_execution_20261031/)、[演示视频页面](results/simulation_v2_execution_20261031/demo_gallery.html)。已完成D24、静态T192、动态E27的实际运行；启动故障单次原条件重试后243条均可评价，240次导航成功，3次真实导航失败保留。模型、代码和五类冻结输入均有归档。另有6次开发机制试验及单独完成的72次走廊退化曝光补充；共315个条件均可评价、312次导航成功，首次失败与7次前置启动重试分别保留。
 
-[早期 WSL 验收报告](docs/acceptance_report.md) 保留原型机制测试记录；本次通过的是独立定位闭环测试，尚未完成质量收益的大规模对照实验。新增动态实验辅助算法已单测，动态 ROS 编排尚未集成，runner 会明确拒绝该阶段。
+完整链路使用Gazebo真实传感器测量、模块一新校准AMCL质量MLP、质量统计图、代价映射、Nav2插件与实际机器人运动。AMCL只使用激光、地图和编码器，不属于视觉/激光位姿融合定位。主静态实验中，完整模型平均位置RMSE约0.1031m、几何基线约0.1011m，未建立质量感知的定位收益；质量/误差相关也存在跨地图不稳定。新结果与历史49.83%的代理任务损失改善分别报告。
+
+2026-09-19及更早的 [历史发布说明](docs/release_notes.md)、[早期验收](docs/acceptance_report.md) 与 [历史独立smoke](results/research/runner_smoke_02/result.json) 保留作溯源。当前运行和证据以2026-11-01独立全仿真验收为准。
 
 ## 实现的研究方法
 
@@ -20,7 +24,7 @@ nav2_msgs/Costmap，0..252 软代价
 Nav2 全局代价地图 → 全局路径 → 局部控制与避障
 ```
 
-原解压源码在工作区外层 `module_one_reference/`；这里的 `ros2_ws/src/localization_quality` 是可构建副本，新增统计接口与窗口累加器，保留原融合与质量图语义。
+当前完整、可构建的模块一副本位于 `ros2_ws/src/localization_quality`，内含机器人参考资源、统计接口、窗口累加器及新AMCL质量头。外层历史原始数据缺失，不作为当前构建或运行依赖。
 
 ## 环境和构建
 

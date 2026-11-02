@@ -21,6 +21,14 @@ METRICS = {
     'mission_seconds': ('mission_seconds',),
     'collision_count': ('collision_count',),
     'wall_seconds': ('wall_seconds',),
+    'estimate_dropout_count': ('estimate_dropout_count',),
+    'pose_exceedance_fraction': ('pose_exceedance_fraction_observed',),
+    'quality_known_grid_median': ('quality_coverage', 'known_fraction', 'median'),
+    'quality_known_trajectory_fraction': ('quality_coverage', 'estimated_trajectory', 'known_fraction_of_mission_time'),
+    'quality_known_planned_length_median': ('quality_coverage', 'plans', 'known_length_fraction', 'median'),
+    'cost_fallback_fraction': ('cost_consumption', 'fallback_fraction'),
+    'dynamic_stop_delay_s': ('dynamic_summary', 'confirmed_closure_motion', 'stop_confirmed_delay_sec'),
+    'dynamic_recovery_delay_s': ('dynamic_summary', 'recovery', 'motion_confirmed_delay_sec'),
 }
 
 
@@ -218,7 +226,7 @@ def summarize_records(plan, records, bootstrap_seed=20260919, draws=2000):
         for run in selected:
             key = (run['map_id'], run['seed'], run['condition'], scenario)
             by_pair.setdefault(key, {})[run['method']] = records.get(run['run_id'])
-        comparators = ('geometric', 'linear') if scenario else ('geometric', 'linear', 'no_variance', 'no_count', 'no_age')
+        comparators = ('geometric', 'linear') if scenario else ('geometric', 'linear', 'nonlinear', 'no_variance', 'no_count', 'no_age', 'full_rule')
         for comparator in comparators:
             comparisons.append(_comparison(by_pair, comparator, bootstrap_seed, draws, scenario))
     quality = [dict(zip(GROUP_FIELDS, key), relation=summarize_quality_relation(rows),

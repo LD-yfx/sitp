@@ -1,0 +1,60 @@
+{
+  "scope": "simulation_only",
+  "items": {
+    "1": {
+      "executed": true,
+      "engineering_chain_passed": true,
+      "evidence": [
+        "final_runtime_smoke/result.json",
+        "actual_layer_effect_full.json",
+        "model_v1/amcl_quality.report.json",
+        "final_source_runtime_audit.json"
+      ]
+    },
+    "2": {
+      "evaluation_completed": true,
+      "stable_validity_established": false,
+      "evidence": [
+        "static_analysis_resolved/quality_run_correlations.csv",
+        "exposure_analysis_resolved/quality_run_correlations.csv",
+        "calibration_analysis_v1/analysis.json"
+      ]
+    },
+    "3": {
+      "matrix_execution_completed": true,
+      "selected_conditions": 315,
+      "valid_selected_runs": 315,
+      "navigation_successes": 312,
+      "startup_restarts": 7,
+      "evidence": [
+        "delivery_index/completion.json",
+        "delivery_index/experiment_matrix_315.csv",
+        "selected_metric_verification_v2.json"
+      ]
+    },
+    "4": {
+      "actual_dynamic_mechanisms_observed": true,
+      "formal_runs": 27,
+      "extra_development_attempts": 6,
+      "extra_development_valid": 5,
+      "short_formal_full_block_stop_observed": false,
+      "evidence": [
+        "dynamic_analysis_recorded_bounds/dynamic_runs.csv",
+        "validated_primary_report/development_mechanism_probes.csv",
+        "validated_demos/"
+      ]
+    },
+    "5": {
+      "clean_build_packages": 7,
+      "ros_checks_passed": 223,
+      "python_checks_passed": 320,
+      "historical_optional_skipped": 1,
+      "selected_metrics_matched": 315,
+      "quality_maps_loaded": 315,
+      "archive_verification": "external delivery verification.json and final_acceptance.json"
+    }
+  },
+  "positive_navigation_benefit_established": false,
+  "multimodal_pose_fusion_implemented": false,
+  "real_robot_validation": false
+}

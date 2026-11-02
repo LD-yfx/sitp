@@ -1,0 +1,40 @@
+{
+  "scope": "additional development mechanism demonstration; excluded from 243 formal runs and test parameter selection",
+  "map_id": "dev_asymmetric",
+  "seed": 0,
+  "methods": [
+    "geometric",
+    "linear",
+    "full"
+  ],
+  "fusion": "amcl_mlp",
+  "model_sha256": "ac0d84d20189dbf5757cd9b964f88d20290a0da304c8c6823489d248503f95de",
+  "events": [
+    {
+      "kind": "spawn_obstacle",
+      "offset_sec": 8.0,
+      "rectangles": [
+        [
+          -0.15,
+          0.15,
+          -3.8,
+          -1.2
+        ]
+      ]
+    },
+    {
+      "kind": "delete_obstacle",
+      "offset_sec": 28.0
+    }
+  ],
+  "safety": {
+    "nominal_start": [
+      -4.6,
+      0.0
+    ],
+    "maximum_speed_mps": 0.4,
+    "radius_m": 0.32,
+    "nominal_clearance_margin_m": 1.088958667638493
+  },
+  "reason": "Demonstrate a disturbance intersecting the already-known development route, retaining all formal test events and their possible no-effect outcomes. No model/navigation/cost changes."
+}

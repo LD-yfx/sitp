@@ -248,17 +248,21 @@ def _event_windows(state,start,end):
         return dict(errors=errors+['two_event_records_required'],possible=None,confirmed=None,
                     uncertain=[],release=None,activation=None,events=[])
     first,last=events
+    activation_offset=finite(first.get('offset_sec',8.))
+    release_offset=finite(last.get('offset_sec',28.))
+    if activation_offset is None or release_offset is None or not 0 < activation_offset < release_offset:
+        return dict(errors=errors+['invalid_registered_offsets'],possible=None,confirmed=None,uncertain=[],release=None,activation=None,events=events)
     request=finite(first.get('requested_ros'));activation=finite(first.get('succeeded_ros')) if first.get('success') is True else None
     delete_request=finite(last.get('requested_ros'));release=finite(last.get('succeeded_ros')) if last.get('success') is True else None
     # An algorithm may legitimately end the mission before a later event is
     # due. Preserve that failure without relabeling it as bad instrumentation.
     if epoch is not None:
-        if end>=epoch+8.+MAX_EVENT_LATENESS_SEC and (request is None or activation is None):
+        if end>=epoch+activation_offset+MAX_EVENT_LATENESS_SEC and (request is None or activation is None):
             errors.append('due_activation_incomplete_or_unconfirmed')
-        if end>=epoch+28.+MAX_EVENT_LATENESS_SEC and (delete_request is None or release is None):
+        if end>=epoch+release_offset+MAX_EVENT_LATENESS_SEC and (delete_request is None or release is None):
             errors.append('due_release_incomplete_or_unconfirmed')
-        for actual,offset,label in ((request,8.,'activation_request'),(activation,8.,'activation_response'),
-                                    (delete_request,28.,'release_request'),(release,28.,'release_response')):
+        for actual,offset,label in ((request,activation_offset,'activation_request'),(activation,activation_offset,'activation_response'),
+                                    (delete_request,release_offset,'release_request'),(release,release_offset,'release_response')):
             if actual is None:
                 continue
             if actual<epoch+offset-EPS:

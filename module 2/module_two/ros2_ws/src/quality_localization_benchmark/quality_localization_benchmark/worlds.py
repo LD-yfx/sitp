@@ -132,7 +132,7 @@ def gazebo_world(map_id, layout):
               <material><ambient>{color}</ambient><diffuse>{color}</diffuse></material></visual>
               </link></model>''')
     return f'''<?xml version="1.0"?><sdf version="1.6"><world name="{map_id}">
-      <physics name="ode" type="ode"><max_step_size>0.002</max_step_size><real_time_update_rate>500</real_time_update_rate></physics>
+      <physics name="ode" type="ode"><max_step_size>0.002</max_step_size><real_time_update_rate>2000</real_time_update_rate></physics>
       <scene><ambient>0.5 0.5 0.5 1</ambient><background>0.2 0.2 0.2 1</background><shadows>false</shadows></scene>
       <light name="sun" type="directional"><pose>0 0 10 0 0 0</pose><diffuse>0.8 0.8 0.8 1</diffuse>
       <specular>0.1 0.1 0.1 1</specular><direction>0.1 0.2 -1</direction><cast_shadows>false</cast_shadows></light>
@@ -171,6 +171,8 @@ def write_worlds(directory):
                           cell_clearance_margin_m=.1/math.sqrt(2),endpoint_connectors_included=True,
                           continuous_shortest_path=False,reference_speed_mps=.4),
                       quality_values_preassigned=False)
+        metadata['physics'] = dict(max_step_size_sec=.002, real_time_update_rate_hz=2000,
+                                   requested_real_time_factor=4., sensor_rates_use_simulation_clock=True)
         if 'calibration_waypoints' in layout:
             reference_calibration=reference_route_length(layout,layout['calibration_waypoints'])
             metadata.update(reference_calibration_length_m=reference_calibration,
@@ -189,9 +191,21 @@ def write_worlds(directory):
     (directory/'manifest.json').write_text(json.dumps(dict(layouts=list(LAYOUTS),sha256=hashes),indent=2)+'\n',encoding='utf-8')
 
 
+def robot_reference():
+    """Locate the shipped module-one robot in source or an installed workspace."""
+    source = Path(__file__).resolve().parents[2]/'localization_quality/simulation/robot/sensor_robot.urdf.xacro'
+    if source.is_file():
+        return source
+    from ament_index_python.packages import get_package_share_directory
+    installed = Path(get_package_share_directory('localization_quality'))/'simulation/robot/sensor_robot.urdf.xacro'
+    if not installed.is_file():
+        raise FileNotFoundError('localization_quality robot resource missing: '+str(installed))
+    return installed
+
+
 def make_robot(reference, destination):
     """Reuse sensor intrinsics; replace truth odometry and stabilize actual dynamics."""
-    tree=ET.parse(reference); root=tree.getroot(); root.set('name','research_robot')
+    tree=ET.parse(reference or robot_reference()); root=tree.getroot(); root.set('name','research_robot')
     root.find("joint[@name='base_footprint_joint']/origin").set('xyz','0 0 0.10')
     macro=root.find('{http://www.ros.org/wiki/xacro}macro')
     macro.find('joint/origin').set('rpy','0 0 0')

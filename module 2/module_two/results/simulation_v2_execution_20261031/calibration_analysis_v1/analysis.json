@@ -1,0 +1,93 @@
+{
+  "model_sha256": "ac0d84d20189dbf5757cd9b964f88d20290a0da304c8c6823489d248503f95de",
+  "test_data_used": false,
+  "unit": "complete_run",
+  "split": {
+    "train_seeds": [
+      0,
+      1
+    ],
+    "validation_seeds": [
+      2
+    ]
+  },
+  "optimizer": {
+    "optimizer": "L-BFGS-B",
+    "success": false,
+    "message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+    "iterations": 250,
+    "loss": 0.004912292556221494,
+    "random_seed": 20261031
+  },
+  "aggregate": [
+    {
+      "split": "train",
+      "horizon": "current",
+      "field": "rule_rho",
+      "n_runs": 16,
+      "median_run_rho": 0.09796825823543324,
+      "negative_runs": 5
+    },
+    {
+      "split": "train",
+      "horizon": "current",
+      "field": "calibrated_rho",
+      "n_runs": 16,
+      "median_run_rho": -0.5636444565763354,
+      "negative_runs": 16
+    },
+    {
+      "split": "train",
+      "horizon": "future_1s",
+      "field": "rule_rho",
+      "n_runs": 16,
+      "median_run_rho": 0.09431644488975646,
+      "negative_runs": 6
+    },
+    {
+      "split": "train",
+      "horizon": "future_1s",
+      "field": "calibrated_rho",
+      "n_runs": 16,
+      "median_run_rho": -0.5716141919193232,
+      "negative_runs": 16
+    },
+    {
+      "split": "validation",
+      "horizon": "current",
+      "field": "rule_rho",
+      "n_runs": 8,
+      "median_run_rho": 0.10893027722771592,
+      "negative_runs": 3
+    },
+    {
+      "split": "validation",
+      "horizon": "current",
+      "field": "calibrated_rho",
+      "n_runs": 8,
+      "median_run_rho": -0.5113812028981412,
+      "negative_runs": 8
+    },
+    {
+      "split": "validation",
+      "horizon": "future_1s",
+      "field": "rule_rho",
+      "n_runs": 8,
+      "median_run_rho": 0.086045645662079,
+      "negative_runs": 3
+    },
+    {
+      "split": "validation",
+      "horizon": "future_1s",
+      "field": "calibrated_rho",
+      "n_runs": 8,
+      "median_run_rho": -0.5279005292857483,
+      "negative_runs": 8
+    }
+  ],
+  "runtime_parity": {
+    "rows": 1165,
+    "maximum_absolute_difference": 2.231881346403952e-12,
+    "passed": true
+  }
+}

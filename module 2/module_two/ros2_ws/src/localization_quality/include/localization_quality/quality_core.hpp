@@ -1,5 +1,7 @@
 #pragma once
 
+#include "localization_quality/amcl_quality_mlp.hpp"
+
 #include <opencv2/core.hpp>
 
 #include <array>
@@ -266,6 +268,7 @@ public:
 private:
   QualityConfig config_;
   ContextMlpModel context_model_;
+  AmclQualityMlp amcl_model_;
   bool initialized_ = false;
   bool laser_degraded_ = true;
   bool visual_degraded_ = true;

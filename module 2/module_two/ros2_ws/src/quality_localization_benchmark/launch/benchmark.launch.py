@@ -9,6 +9,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.conditions import IfCondition
 from launch.substitutions import Command, FindExecutable, LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -44,7 +45,11 @@ def generate_launch_description():
         'quality_map_resolution':'0.2','quality_map_width':'60','quality_map_height':'40',
         'quality_map_origin_x':'-6.0','quality_map_origin_y':'-4.0',
         'statistics_window_sec':'10.0','cost_mode':'full','module_one_csv':'',
+        'cost_gamma':'1.0',
         'zones_json':'','sensor_seed':'-1','gazebo_seed':'42',
+        'fusion_strategy':'rule','fusion_model':'', 'fusion_mlp_enabled':'false',
+        'dynamic_enabled':'false','dynamic_scenario':'partial_block',
+        'dynamic_metadata':'','dynamic_config':'','dynamic_development_plan':'','require_event_start':'false',
     }.items():arguments.append(DeclareLaunchArgument(name,default_value=default))
     robot_description=ParameterValue(Command([
         FindExecutable(name='xacro'),' ',LaunchConfiguration('robot')]),value_type=str)
@@ -67,7 +72,14 @@ def generate_launch_description():
              name='sensor_bridge',parameters=[{
                  'use_sim_time':True,'zones_json':LaunchConfiguration('zones_json'),
                  'seed':typed('sensor_seed',int),
+                 'require_event_start':typed('require_event_start',bool),
              }],output='screen'),
+        Node(package='quality_localization_benchmark',executable='benchmark_events',
+             name='benchmark_events',condition=IfCondition(LaunchConfiguration('dynamic_enabled')),
+             parameters=[{'use_sim_time':True,'scenario':LaunchConfiguration('dynamic_scenario'),
+                          'metadata':LaunchConfiguration('dynamic_metadata'),
+                          'config':LaunchConfiguration('dynamic_config'),
+                          'development_plan':LaunchConfiguration('dynamic_development_plan')}],output='screen'),
         Node(package='nav2_map_server',executable='map_server',name='map_server',
              parameters=[params,{'yaml_filename':LaunchConfiguration('map')}],output='screen'),
         Node(package='nav2_amcl',executable='amcl',name='amcl',parameters=[params],output='screen'),
@@ -84,7 +96,9 @@ def generate_launch_description():
                  # features remain real module-one inputs, tracking is unknown.
                  'topics.visual_localization':'/unavailable_visual_localization/odom',
                  'input.image':'raw','input.laser':'scan','frames.target':'map',
-                 'fusion.model_path':'','fusion.strategy':'rule','fusion.mlp_enabled':False,
+                 'fusion.model_path':LaunchConfiguration('fusion_model'),
+                 'fusion.strategy':LaunchConfiguration('fusion_strategy'),
+                 'fusion.mlp_enabled':typed('fusion_mlp_enabled',bool),
                  'run_mode':'normal','map.publish_statistics':True,
                  'map.resolution':typed('quality_map_resolution',float),
                  'map.width':typed('quality_map_width',int),'map.height':typed('quality_map_height',int),
@@ -94,7 +108,8 @@ def generate_launch_description():
                  'output_csv':LaunchConfiguration('module_one_csv'),
              }],output='screen'),
         Node(package='quality_aware_navigation',executable='quality_cost_node',
-             name='quality_cost_node',parameters=[params,{'mode':LaunchConfiguration('cost_mode')}],output='screen'),
+             name='quality_cost_node',parameters=[params,{'mode':LaunchConfiguration('cost_mode'),
+                'gamma':typed('cost_gamma',float)}],output='screen'),
         Node(package='nav2_controller',executable='controller_server',name='controller_server',
              parameters=[params],output='screen'),
         Node(package='nav2_planner',executable='planner_server',name='planner_server',

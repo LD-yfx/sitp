@@ -24,11 +24,12 @@ DEVELOPMENT_MAPS = ('dev_asymmetric', 'dev_rooms')
 TEST_MAPS = ('test_ring', 'test_corridors')
 CONDITIONS = ('normal', 'visual', 'laser', 'combined')
 MAIN_METHODS = ('geometric', 'linear', 'full')
+STATIC_METHODS = MAIN_METHODS+('nonlinear',)+('no_variance', 'no_count', 'no_age', 'full_rule')
 ABLATIONS = ('no_variance', 'no_count', 'no_age')
 DYNAMIC_SCENARIOS = ('partial_block', 'full_block', 'sensor_recovery')
 ARTIFACT_CATEGORIES = ('runtime', 'code', 'config', 'maps', 'protocol')
 RUNNER_SIDECARS = ('quality_pairs.jsonl', 'quality_relation.json', 'error_rows.jsonl')
-OPTIONAL_SIDECARS = ('quality_coverage.json',)
+OPTIONAL_SIDECARS = ('quality_coverage.json','mission_interval.json')
 IGNORED_DIRECTORIES = {'.git', '__pycache__', '.pytest_cache', 'build', 'log', 'logs'}
 
 
@@ -53,7 +54,20 @@ def _write_new(path, value):
         stream.write(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)+'\n')
 
 
-def matrix(phase, order_seed=20260919):
+def matrix(phase, order_seed=20260919, revision=2, profile='standard'):
+    if profile == 'corridors_exposure_v1':
+        if phase != 'test':raise ValueError('Exposure supplement is test-only')
+        rng = random.Random(order_seed)
+        groups = [(seed, condition) for seed in (103,104,105) for condition in ('visual','laser','combined')]
+        rng.shuffle(groups);result=[]
+        for seed,condition in groups:
+            methods=list(STATIC_METHODS);rng.shuffle(methods)
+            for method in methods:
+                result.append(dict(run_id=f'test__test_corridors__{condition}__s{seed}__{method}',
+                    phase='test',map_id='test_corridors',seed=seed,condition=condition,method=method,
+                    comparison_group='exposure_supplement',sequence=len(result)))
+        return result
+    if profile != 'standard':raise ValueError('Unknown preregistered matrix profile')
     if phase == 'dynamic':
         rng = random.Random(order_seed)
         groups = [(seed, scenario) for seed in (100, 101, 102) for scenario in DYNAMIC_SCENARIOS]
@@ -74,7 +88,7 @@ def matrix(phase, order_seed=20260919):
         raise ValueError('campaign phase must be calibration, test or dynamic')
     maps = DEVELOPMENT_MAPS if phase == 'calibration' else TEST_MAPS
     seeds = (0, 1, 2) if phase == 'calibration' else (100, 101, 102)
-    methods = ('geometric',) if phase == 'calibration' else MAIN_METHODS+ABLATIONS
+    methods = ('geometric',) if phase == 'calibration' else STATIC_METHODS if revision >= 2 else MAIN_METHODS+ABLATIONS
     groups = [(map_id, seed, condition) for map_id in maps for seed in seeds for condition in CONDITIONS]
     rng = random.Random(order_seed)
     rng.shuffle(groups)
@@ -88,7 +102,8 @@ def matrix(phase, order_seed=20260919):
                 'phase': phase, 'map_id': map_id, 'seed': seed,
                 'condition': condition, 'method': method,
                 'comparison_group': 'calibration' if phase == 'calibration' else
-                                    'main' if method in MAIN_METHODS else 'ablation',
+                                    'main' if method in MAIN_METHODS+('nonlinear',) else
+                                    'fusion_baseline' if method == 'full_rule' else 'ablation',
                 'sequence': len(result),
             })
     return result
@@ -156,7 +171,7 @@ def archive_artifacts(output, artifacts):
 
 def freeze_campaign(output, phase, roots, order_seed=20260919, workers=1,
                     ros_domain=85, gazebo_port=11585, runner_command=None,
-                    process_timeout_seconds=900.):
+                    process_timeout_seconds=900., matrix_profile='standard'):
     output = Path(output).expanduser().resolve()
     if output.exists():
         raise FileExistsError(f'campaign output already exists; never overwrite: {output}')
@@ -177,14 +192,15 @@ def freeze_campaign(output, phase, roots, order_seed=20260919, workers=1,
     if not isinstance(command, list) or not command or not all(isinstance(x, str) and x for x in command):
         raise ValueError('runner_command must be a nonempty JSON string array; no shell command strings')
     plan = {
-        'schema_version': 1, 'phase': phase, 'created_utc': datetime.now(timezone.utc).isoformat(),
-        'order_seed': order_seed, 'runs': matrix(phase, order_seed), 'artifacts': artifacts,
+        'schema_version': 2, 'protocol_revision': 'simulation_v2_243', 'phase': phase, 'created_utc': datetime.now(timezone.utc).isoformat(),
+        'order_seed': order_seed, 'runs': matrix(phase, order_seed, profile=matrix_profile), 'artifacts': artifacts,
+        'matrix_profile': matrix_profile,
         'runner_command': command,
         'execution': {'workers': workers, 'ros_domain_base': ros_domain,
                       'gazebo_port_base': gazebo_port, 'process_timeout_seconds': process_timeout_seconds},
         'scientific_scope': 'Independent estimator navigation; multimodal quality is not multimodal fused localization.',
         'stopping_rule': 'Preserve every planned failure/invalid result; never select or remove runs after results.',
-        'dynamic_status': ('27_prespecified_runs; runner_must_implement_actual_events' if phase == 'dynamic'
+        'dynamic_status': ('27_prespecified_runs; actual_events_required_for_acceptance' if phase == 'dynamic'
                            else 'not_in_this_campaign; separate frozen dynamic matrix still required'),
     }
     output.mkdir(parents=True, exist_ok=False)
@@ -203,7 +219,7 @@ def load_campaign(path, verify_artifacts=True):
     unsigned = {k: v for k, v in plan.items() if k != 'frozen_sha256'}
     if expected != _digest(unsigned):
         raise ValueError('frozen manifest content hash mismatch')
-    if plan['runs'] != matrix(plan['phase'], plan['order_seed']):
+    if plan['runs'] != matrix(plan['phase'], plan['order_seed'], plan.get('schema_version', 1),plan.get('matrix_profile','standard')):
         raise ValueError('frozen campaign matrix is incomplete or was selectively changed')
     for snapshot in plan.get('artifact_archives', {}).values():
         archive_path = _safe_relative(root, snapshot['path'])
@@ -494,6 +510,7 @@ def main(argv=None):
     freeze.add_argument('--phase', choices=('calibration', 'test', 'dynamic'), required=True)
     for category in ARTIFACT_CATEGORIES:
         freeze.add_argument('--'+category+'-root', required=True)
+    freeze.add_argument('--matrix-profile',choices=('standard','corridors_exposure_v1'),default='standard')
     freeze.add_argument('--order-seed', type=int, default=20260919)
     freeze.add_argument('--workers', type=int, choices=(1, 2), default=1)
     freeze.add_argument('--ros-domain', type=int, default=85)
@@ -515,7 +532,7 @@ def main(argv=None):
                 {category: getattr(args, category+'_root') for category in ARTIFACT_CATEGORIES},
                 args.order_seed, args.workers, args.ros_domain, args.gazebo_port,
                 json.loads(args.runner_command_json) if args.runner_command_json else None,
-                args.process_timeout_seconds)
+                args.process_timeout_seconds,args.matrix_profile)
             print(_json({'manifest': str(Path(args.output).resolve()/'manifest.json'),
                          'runs': len(plan['runs']), 'frozen_sha256': plan['frozen_sha256']}))
         elif args.command == 'execute':

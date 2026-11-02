@@ -1,0 +1,51 @@
+{
+  "scope": "simulation_only",
+  "objective_complete": false,
+  "new_independent_runs": 0,
+  "new_deployment_model": null,
+  "matrix": {
+    "protocol": "1.2-sim-v2",
+    "planned_total": 243,
+    "calibration": 24,
+    "static_main": 96,
+    "mapping_ablation": 72,
+    "rule_fusion": 24,
+    "dynamic": 27,
+    "executed": 0
+  },
+  "items": {
+    "1": {
+      "complete": false,
+      "status": "partially_implemented"
+    },
+    "2": {
+      "complete": false,
+      "status": "partially_implemented"
+    },
+    "3": {
+      "complete": false,
+      "status": "matrix_planned_not_executed"
+    },
+    "4": {
+      "complete": false,
+      "status": "partially_implemented"
+    },
+    "5": {
+      "complete": false,
+      "status": "partially_implemented"
+    }
+  },
+  "blockers": [
+    "Gazebo exits 255: local network interface enumeration denied by sandbox",
+    "Nav2/AMCL/nav2_msgs and colcon absent",
+    "historical raw bags not found; new D acquisition cannot start"
+  ],
+  "verification": {
+    "cpp_gtests_passed": 31,
+    "ctest_groups_passed": 3,
+    "full_python_passed": 260,
+    "full_python_skipped": 1,
+    "full_python_collection_errors": 2
+  },
+  "historical_summary_replot_only": true
+}

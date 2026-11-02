@@ -22,9 +22,7 @@ SOURCE = PACKAGE / 'quality_localization_benchmark/worlds.py'
 SPEC = importlib.util.spec_from_file_location('benchmark_worlds', SOURCE)
 worlds = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(worlds)
-WORKSPACE = PACKAGE.parents[3]
-REFERENCE = (WORKSPACE / 'module_one_reference/localization_quality_final/'
-             'simulation/robot/sensor_robot.urdf.xacro')
+REFERENCE = worlds.robot_reference()
 
 
 def sdf_rectangles(document):

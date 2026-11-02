@@ -111,7 +111,8 @@ void validate_config(const QualityConfig & config)
     config.failure_recovery_threshold > 1.0 ||
     config.failed_sensor_weight < 0.0 || config.failed_sensor_weight > 0.5 ||
     config.quality_ema_alpha <= 0.0 || config.quality_ema_alpha > 1.0 ||
-    (config.fusion_strategy != "mlp" && config.fusion_strategy != "rule"))
+    (config.fusion_strategy != "mlp" && config.fusion_strategy != "rule" &&
+    config.fusion_strategy != "amcl_mlp"))
   {
     throw std::invalid_argument("invalid fusion configuration");
   }
@@ -265,7 +266,12 @@ AdaptiveFusion::AdaptiveFusion(const QualityConfig & config)
 : config_(config)
 {
   validate_config(config_);
-  if (!config_.context_model_path.empty()) {
+  if (config_.fusion_strategy == "amcl_mlp") {
+    if (!config_.mlp_enabled || config_.context_model_path.empty()) {
+      throw std::invalid_argument("amcl_mlp requires an explicit calibrated model");
+    }
+    amcl_model_.load(config_.context_model_path);
+  } else if (!config_.context_model_path.empty()) {
     context_model_.load(config_.context_model_path);
   }
 }
@@ -323,7 +329,7 @@ FusionResult AdaptiveFusion::update(
   result.q_visual = smoothed_visual_;
   result.laser_degraded = laser_degraded_;
   result.visual_degraded = visual_degraded_;
-  result.model_loaded = context_model_.loaded();
+  result.model_loaded = model_loaded();
   result.calibration_domain_guard_applied = visual_calibration_domain_guard;
   LaserQuality calibrated_laser = laser;
   calibrated_laser.quality = raw_laser;
@@ -332,6 +338,18 @@ FusionResult AdaptiveFusion::update(
   result.context = config_.scene_classifier_enabled ?
     context_model_.evaluate_context(calibrated_laser, calibrated_visual) :
     evaluate_environment_context(calibrated_laser, calibrated_visual);
+
+  if (config_.fusion_strategy == "amcl_mlp") {
+    // AMCL consumes laser, map and encoder odometry. A missing laser is a
+    // hard scoring fallback; missing visual tracking is not AMCL failure.
+    result.q_fused = laser.valid ? amcl_model_.predict({
+        result.q_laser, result.q_visual, result.context.illumination_quality,
+        result.context.geometry_complexity, result.context.openness}) : 0.;
+    result.w_laser = 1.; result.w_visual = 0.;  // Localizer modality, not MLP attribution.
+    result.strategy = laser.valid ? "amcl_mlp" : "amcl_mlp_laser_invalid";
+    result.state = laser.valid ? "amcl_quality_scoring" : "laser_invalid";
+    return result;
+  }
 
   if (laser_degraded_ && visual_degraded_) {
     result.w_laser = 0.5;
@@ -405,7 +423,7 @@ FusionResult AdaptiveFusion::update(
 
 bool AdaptiveFusion::model_loaded() const
 {
-  return context_model_.loaded();
+  return context_model_.loaded() || amcl_model_.loaded();
 }
 
 }  // namespace localization_quality

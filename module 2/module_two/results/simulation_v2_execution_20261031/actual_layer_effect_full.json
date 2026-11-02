@@ -1,0 +1,19 @@
+{
+  "run_id": "smoke_full_mlp_01",
+  "quality_layer_enabled": true,
+  "quality_cost_messages": 302,
+  "global_costmap_messages": 75,
+  "paired_frames": 75,
+  "checked_free_cell_samples": 257325,
+  "near_equal_source_global_soft_cells": 256595,
+  "agreement_fraction": 0.9971631205673759,
+  "positive_free_soft_cells": 257325,
+  "zero_free_cells": 0,
+  "nondefault_quality_cost_cell_samples": 4367,
+  "nondefault_cost_agreement_fraction": 1.0,
+  "maximum_pair_source_lag_sec": 0.23999999999999488,
+  "geometry_mask": "global cell center > .85m from every static SDF rectangle; Nav2 inflation radius .6m",
+  "pairing": "latest navigation_cost source stamp <= global costmap source stamp; lag<=.75s; identical map frame; nearest-cell raster",
+  "interpretation": "Packet-level integration audit, not evidence of improved independent localization",
+  "effect_observed": true
+}

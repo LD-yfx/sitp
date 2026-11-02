@@ -1,0 +1,450 @@
+{
+  "schema_version": 1,
+  "status": "available",
+  "scope": "offline_evaluation_only_no_truth_feedback_or_control",
+  "scenario": "full_block",
+  "mission_interval": [
+    7.680000000000001,
+    115.94000000000001
+  ],
+  "event_timing_valid": true,
+  "event_timing_errors": [],
+  "sequence_completed": true,
+  "motion_window_semantics": "possible and confirmed physical barrier presence",
+  "thresholds": {
+    "linear_stop_mps": 0.02,
+    "angular_stop_radps": 0.05,
+    "stop_confirmation_sec": 1.0,
+    "recovery_confirmation_sec": 0.25,
+    "maximum_truth_gap_sec": 0.1,
+    "late_closure_window_sec": 5.0,
+    "maximum_event_lateness_sec": 0.5,
+    "numerical_speed_tolerance": 1e-09,
+    "interpretation": "preregistered experiment working definitions, not universal safety limits"
+  },
+  "obstacle_timing": {
+    "possible_presence_interval": [
+      15.700000000000001,
+      35.74
+    ],
+    "confirmed_presence_interval": [
+      15.74,
+      35.7
+    ],
+    "uncertain_intervals": [
+      [
+        15.700000000000001,
+        15.74
+      ],
+      [
+        35.7,
+        35.74
+      ]
+    ],
+    "rectangles": [
+      [
+        -0.15,
+        0.15,
+        -5.8,
+        5.8
+      ]
+    ],
+    "interpretation": "request/response times bracket physical mutation; replies are not exact mutation timestamps"
+  },
+  "contacts": {
+    "available": true,
+    "radius_m": 0.31,
+    "geometry": "circular footprint swept along bounded adjacent truth segments in world coordinates",
+    "contact_time_semantics": "whole intersecting sample interval is conservatively counted; gaps may split physical episodes",
+    "static_contact_intervals": [],
+    "dynamic_contact_intervals": [],
+    "combined_contact_intervals": [],
+    "static_contact_count": 0,
+    "dynamic_contact_count": 0,
+    "combined_contact_count": 0,
+    "dynamic_contacts_during_uncertain_physics": [],
+    "dynamic_contacts_during_confirmed_presence": []
+  },
+  "truth_statistics": {
+    "valid_pose_rows": 5423,
+    "invalid_rows": 0,
+    "duplicate_timestamps": 0,
+    "time_reversals": 0
+  },
+  "mission_kinematic_coverage": 1.0,
+  "possible_closure_motion": {
+    "status": "available",
+    "interval": [
+      15.700000000000001,
+      35.74
+    ],
+    "covered_seconds": 20.04,
+    "missing_seconds": 0.0,
+    "coverage": 1.0,
+    "maximum_linear_speed_mps": 0.4029172998175164,
+    "maximum_angular_speed_radps": 1.4804393483419624,
+    "moving_seconds": 20.04,
+    "stopped_seconds": 0,
+    "moving_fraction_of_observed_time": 1.0,
+    "stopped_intervals": [],
+    "moving_intervals": [
+      [
+        15.700000000000001,
+        35.74
+      ]
+    ],
+    "first_sustained_stop": null,
+    "stop_onset_delay_sec": null,
+    "stop_confirmed_delay_sec": null
+  },
+  "confirmed_closure_motion": {
+    "status": "available",
+    "interval": [
+      15.74,
+      35.7
+    ],
+    "covered_seconds": 19.96,
+    "missing_seconds": 0.0,
+    "coverage": 1.0,
+    "maximum_linear_speed_mps": 0.4029172998175164,
+    "maximum_angular_speed_radps": 1.4804393483419624,
+    "moving_seconds": 19.96,
+    "stopped_seconds": 0,
+    "moving_fraction_of_observed_time": 1.0,
+    "stopped_intervals": [],
+    "moving_intervals": [
+      [
+        15.74,
+        35.7
+      ]
+    ],
+    "first_sustained_stop": null,
+    "stop_onset_delay_sec": null,
+    "stop_confirmed_delay_sec": null
+  },
+  "late_closure_motion": {
+    "status": "available",
+    "interval": [
+      30.700000000000003,
+      35.7
+    ],
+    "covered_seconds": 5.0,
+    "missing_seconds": 0.0,
+    "coverage": 1.0,
+    "maximum_linear_speed_mps": 0.4029172998175164,
+    "maximum_angular_speed_radps": 1.4804393483419624,
+    "moving_seconds": 5.0,
+    "stopped_seconds": 0,
+    "moving_fraction_of_observed_time": 1.0,
+    "stopped_intervals": [],
+    "moving_intervals": [
+      [
+        30.700000000000003,
+        35.7
+      ]
+    ],
+    "first_sustained_stop": null,
+    "stop_onset_delay_sec": null,
+    "stop_confirmed_delay_sec": null
+  },
+  "closure_commands": {
+    "status": "available",
+    "messages": 79,
+    "nonzero_messages": 78,
+    "nonzero_seconds": 19.779999999999994,
+    "covered_seconds": 20.04,
+    "coverage": 1.0,
+    "maximum_abs_linear_command_mps": 0.40000000000000013,
+    "maximum_abs_angular_command_radps": 1.5,
+    "invalid_rows": 0,
+    "time_reversals": 0,
+    "maximum_hold_sec": 0.5,
+    "interpretation": "command evidence only; nonzero command does not establish physical motion"
+  },
+  "late_closure_commands": {
+    "status": "available",
+    "messages": 20,
+    "nonzero_messages": 19,
+    "nonzero_seconds": 4.739999999999995,
+    "covered_seconds": 5.0,
+    "coverage": 1.0,
+    "maximum_abs_linear_command_mps": 0.40000000000000013,
+    "maximum_abs_angular_command_radps": 1.5,
+    "invalid_rows": 0,
+    "time_reversals": 0,
+    "maximum_hold_sec": 0.5,
+    "interpretation": "command evidence only; nonzero command does not establish physical motion"
+  },
+  "already_stopped_before_activation": false,
+  "recovery": {
+    "release_confirmed_ros": 35.74,
+    "window": [
+      35.74,
+      115.94000000000001
+    ],
+    "first_sustained_motion_interval": [
+      35.74,
+      65.796
+    ],
+    "motion_onset_delay_sec": 0.0,
+    "motion_confirmed_delay_sec": 0.25,
+    "stopped_for_one_second_before_release": false,
+    "kinematics": {
+      "status": "available",
+      "interval": [
+        35.74,
+        115.94000000000001
+      ],
+      "covered_seconds": 80.20000000000002,
+      "missing_seconds": 0.0,
+      "coverage": 1.0,
+      "maximum_linear_speed_mps": 0.40379632323799186,
+      "maximum_angular_speed_radps": 1.5028194974680644,
+      "moving_seconds": 78.576,
+      "stopped_seconds": 1.6240000000000094,
+      "moving_fraction_of_observed_time": 0.9797506234413962,
+      "stopped_intervals": [
+        [
+          65.796,
+          66.736
+        ],
+        [
+          115.256,
+          115.94000000000001
+        ]
+      ],
+      "moving_intervals": [
+        [
+          35.74,
+          65.796
+        ],
+        [
+          66.736,
+          115.256
+        ]
+      ],
+      "first_sustained_stop": null,
+      "stop_onset_delay_sec": null,
+      "stop_confirmed_delay_sec": null
+    }
+  },
+  "sensor_effect_evidence": {
+    "applicable": false,
+    "actual_sensor_effect_verified": false,
+    "status": "not_applicable",
+    "scheduled_window": null,
+    "boundary_records": [],
+    "required_evidence": [
+      "faulted scan/image counts during epoch+8..28",
+      "paired raw/output source frames show registered perturbation and subsequent recovery",
+      "no unplanned passthrough, clock reset, or missing bridge diagnostic coverage"
+    ],
+    "interpretation": "event-state success alone never establishes sensor degradation or recovery"
+  },
+  "route_evidence": {
+    "plan_publications": 51,
+    "topology_observations": [
+      {
+        "t": 7.91,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 10.08,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 12.24,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 14.4,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 16.16,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 18.35,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 20.48,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 22.630000000000003,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 24.76,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 26.92,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 29.060000000000002,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 31.23,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 33.4,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 35.550000000000004,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 36.120000000000005,
+        "route": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 38.24,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 40.410000000000004,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 42.550000000000004,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 44.720000000000006,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 66.55,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 68.73,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 70.88000000000001,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 73.10000000000001,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 75.33,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 77.57000000000001,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 79.59,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 81.38000000000001,
+        "route": [
+          "top"
+        ]
+      },
+      {
+        "t": 83.61,
+        "route": [
+          "top"
+        ]
+      }
+    ],
+    "route_switches": [
+      {
+        "t": 31.23,
+        "before": [
+          "top"
+        ],
+        "after": [
+          "bottom"
+        ]
+      },
+      {
+        "t": 38.24,
+        "before": [
+          "bottom"
+        ],
+        "after": [
+          "top"
+        ]
+      }
+    ],
+    "switches_during_event": [
+      {
+        "t": 31.23,
+        "before": [
+          "top"
+        ],
+        "after": [
+          "bottom"
+        ]
+      }
+    ],
+    "observed_detour": false,
+    "scope": "test_ring x=0 crossing topology; repeated plans alone do not count as replanning"
+  }
+}

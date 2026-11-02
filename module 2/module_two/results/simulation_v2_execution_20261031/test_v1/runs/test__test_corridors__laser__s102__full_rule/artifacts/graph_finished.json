@@ -1,0 +1,563 @@
+{
+  "nodes": [
+    {
+      "name": "benchmark_runner",
+      "namespace": "/"
+    },
+    {
+      "name": "rosbag2_recorder",
+      "namespace": "/"
+    },
+    {
+      "name": "tf_authority_audit",
+      "namespace": "/"
+    },
+    {
+      "name": "gazebo",
+      "namespace": "/"
+    },
+    {
+      "name": "state",
+      "namespace": "/"
+    },
+    {
+      "name": "rgb_camera_plugin",
+      "namespace": "/"
+    },
+    {
+      "name": "scan_plugin",
+      "namespace": "/"
+    },
+    {
+      "name": "diff_drive",
+      "namespace": "/"
+    },
+    {
+      "name": "ground_truth",
+      "namespace": "/"
+    },
+    {
+      "name": "robot_state_publisher",
+      "namespace": "/"
+    },
+    {
+      "name": "sensor_bridge",
+      "namespace": "/"
+    },
+    {
+      "name": "map_server",
+      "namespace": "/"
+    },
+    {
+      "name": "amcl",
+      "namespace": "/"
+    },
+    {
+      "name": "transform_listener_impl_64c9e92d4ca0",
+      "namespace": "/"
+    },
+    {
+      "name": "localization_adapter",
+      "namespace": "/"
+    },
+    {
+      "name": "realtime_evaluator",
+      "namespace": "/"
+    },
+    {
+      "name": "transform_listener_impl_63fa4d2c62a0",
+      "namespace": "/"
+    },
+    {
+      "name": "quality_cost_node",
+      "namespace": "/"
+    },
+    {
+      "name": "controller_server",
+      "namespace": "/"
+    },
+    {
+      "name": "local_costmap",
+      "namespace": "/local_costmap"
+    },
+    {
+      "name": "transform_listener_impl_5e0299b6b120",
+      "namespace": "/"
+    },
+    {
+      "name": "planner_server",
+      "namespace": "/"
+    },
+    {
+      "name": "global_costmap",
+      "namespace": "/global_costmap"
+    },
+    {
+      "name": "transform_listener_impl_5741a9845c10",
+      "namespace": "/"
+    },
+    {
+      "name": "bt_navigator",
+      "namespace": "/"
+    },
+    {
+      "name": "bt_navigator_navigate_to_pose_rclcpp_node",
+      "namespace": "/"
+    },
+    {
+      "name": "bt_navigator_navigate_through_poses_rclcpp_node",
+      "namespace": "/"
+    },
+    {
+      "name": "lifecycle_manager_benchmark",
+      "namespace": "/"
+    }
+  ],
+  "topics": {
+    "/ground_truth/odom": {
+      "publishers": [
+        {
+          "node": "ground_truth",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f9243a1e666cb00000000000088030000000000000000"
+        }
+      ],
+      "subscribers": [
+        {
+          "node": "benchmark_runner",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f924369e636e90000000000001b040000000000000000"
+        },
+        {
+          "node": "rosbag2_recorder",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f924377e6019e0000000000002a040000000000000000"
+        },
+        {
+          "node": "sensor_bridge",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f9243a7e666230000000000001b040000000000000000"
+        }
+      ]
+    },
+    "/odom": {
+      "publishers": [
+        {
+          "node": "diff_drive",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f9243a1e666cb00000000000077030000000000000000"
+        }
+      ],
+      "subscribers": [
+        {
+          "node": "benchmark_runner",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f924369e636e90000000000001c040000000000000000"
+        },
+        {
+          "node": "rosbag2_recorder",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f924377e6019e00000000000029040000000000000000"
+        },
+        {
+          "node": "localization_adapter",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f9243ade622cc00000000000016040000000000000000"
+        },
+        {
+          "node": "controller_server",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f9243bce6e02700000000000051040000000000000000"
+        },
+        {
+          "node": "bt_navigator",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f9243cae675f800000000000020040000000000000000"
+        }
+      ]
+    },
+    "/localization/estimated_odom": {
+      "publishers": [
+        {
+          "node": "localization_adapter",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f9243ade622cc00000000000012030000000000000000"
+        }
+      ],
+      "subscribers": [
+        {
+          "node": "benchmark_runner",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f924369e636e90000000000001a040000000000000000"
+        },
+        {
+          "node": "rosbag2_recorder",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f924377e6019e00000000000021040000000000000000"
+        },
+        {
+          "node": "realtime_evaluator",
+          "namespace": "/",
+          "type": "nav_msgs/msg/Odometry",
+          "gid": "010f9243b1e618790000000000001e040000000000000000"
+        }
+      ]
+    },
+    "/scan": {
+      "publishers": [
+        {
+          "node": "sensor_bridge",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/LaserScan",
+          "gid": "010f9243a7e6662300000000000014030000000000000000"
+        }
+      ],
+      "subscribers": [
+        {
+          "node": "benchmark_runner",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/LaserScan",
+          "gid": "010f924369e636e90000000000001f040000000000000000"
+        },
+        {
+          "node": "benchmark_runner",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/LaserScan",
+          "gid": "010f924369e636e900000000000022040000000000000000"
+        },
+        {
+          "node": "rosbag2_recorder",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/LaserScan",
+          "gid": "010f924377e6019e00000000000025040000000000000000"
+        },
+        {
+          "node": "amcl",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/LaserScan",
+          "gid": "010f9243abe6d31f00000000000023040000000000000000"
+        },
+        {
+          "node": "realtime_evaluator",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/LaserScan",
+          "gid": "010f9243b1e618790000000000001d040000000000000000"
+        },
+        {
+          "node": "local_costmap",
+          "namespace": "/local_costmap",
+          "type": "sensor_msgs/msg/LaserScan",
+          "gid": "010f9243bce6e0270000000000005c040000000000000000"
+        },
+        {
+          "node": "global_costmap",
+          "namespace": "/global_costmap",
+          "type": "sensor_msgs/msg/LaserScan",
+          "gid": "010f9243c5e658950000000000005e040000000000000000"
+        }
+      ]
+    },
+    "/camera/image_raw": {
+      "publishers": [
+        {
+          "node": "sensor_bridge",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/Image",
+          "gid": "010f9243a7e6662300000000000015030000000000000000"
+        }
+      ],
+      "subscribers": [
+        {
+          "node": "benchmark_runner",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/Image",
+          "gid": "010f924369e636e900000000000020040000000000000000"
+        },
+        {
+          "node": "benchmark_runner",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/Image",
+          "gid": "010f924369e636e900000000000024040000000000000000"
+        },
+        {
+          "node": "rosbag2_recorder",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/Image",
+          "gid": "010f924377e6019e00000000000022040000000000000000"
+        },
+        {
+          "node": "realtime_evaluator",
+          "namespace": "/",
+          "type": "sensor_msgs/msg/Image",
+          "gid": "010f9243b1e618790000000000001c040000000000000000"
+        }
+      ]
+    },
+    "/localization_quality/quality_stats": {
+      "publishers": [
+        {
+          "node": "realtime_evaluator",
+          "namespace": "/",
+          "type": "quality_navigation_msgs/msg/QualityGrid",
+          "gid": "010f9243b1e618790000000000001b030000000000000000"
+        }
+      ],
+      "subscribers": [
+        {
+          "node": "benchmark_runner",
+          "namespace": "/",
+          "type": "quality_navigation_msgs/msg/QualityGrid",
+          "gid": "010f924369e636e900000000000025040000000000000000"
+        },
+        {
+          "node": "rosbag2_recorder",
+          "namespace": "/",
+          "type": "quality_navigation_msgs/msg/QualityGrid",
+          "gid": "010f924377e6019e00000000000018040000000000000000"
+        },
+        {
+          "node": "quality_cost_node",
+          "namespace": "/",
+          "type": "quality_navigation_msgs/msg/QualityGrid",
+          "gid": "010f9243b7e6828500000000000014040000000000000000"
+        }
+      ]
+    },
+    "/tf": {
+      "publishers": [
+        {
+          "node": "diff_drive",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243a1e666cb00000000000078030000000000000000"
+        },
+        {
+          "node": "robot_state_publisher",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243a3e649dc00000000000013030000000000000000"
+        },
+        {
+          "node": "amcl",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243abe6d31f00000000000022030000000000000000"
+        }
+      ],
+      "subscribers": [
+        {
+          "node": "rosbag2_recorder",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f924377e6019e00000000000013040000000000000000"
+        },
+        {
+          "node": "tf_authority_audit",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f92439fe6539900000000000014040000000000000000"
+        },
+        {
+          "node": "transform_listener_impl_64c9e92d4ca0",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243abe6d31f00000000000020040000000000000000"
+        },
+        {
+          "node": "localization_adapter",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243ade622cc0000000000001a040000000000000000"
+        },
+        {
+          "node": "transform_listener_impl_63fa4d2c62a0",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243b1e6187900000000000016040000000000000000"
+        },
+        {
+          "node": "transform_listener_impl_5e0299b6b120",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243bce6e0270000000000003b040000000000000000"
+        },
+        {
+          "node": "transform_listener_impl_5741a9845c10",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243c5e658950000000000003b040000000000000000"
+        },
+        {
+          "node": "bt_navigator",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243cae675f80000000000001e040000000000000000"
+        }
+      ]
+    },
+    "/tf_static": {
+      "publishers": [
+        {
+          "node": "robot_state_publisher",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243a3e649dc00000000000014030000000000000000"
+        }
+      ],
+      "subscribers": [
+        {
+          "node": "rosbag2_recorder",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f924377e6019e00000000000014040000000000000000"
+        },
+        {
+          "node": "tf_authority_audit",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f92439fe6539900000000000015040000000000000000"
+        },
+        {
+          "node": "transform_listener_impl_64c9e92d4ca0",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243abe6d31f00000000000021040000000000000000"
+        },
+        {
+          "node": "localization_adapter",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243ade622cc0000000000001b040000000000000000"
+        },
+        {
+          "node": "transform_listener_impl_63fa4d2c62a0",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243b1e6187900000000000017040000000000000000"
+        },
+        {
+          "node": "transform_listener_impl_5e0299b6b120",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243bce6e0270000000000003c040000000000000000"
+        },
+        {
+          "node": "transform_listener_impl_5741a9845c10",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243c5e658950000000000003c040000000000000000"
+        },
+        {
+          "node": "bt_navigator",
+          "namespace": "/",
+          "type": "tf2_msgs/msg/TFMessage",
+          "gid": "010f9243cae675f80000000000001f040000000000000000"
+        }
+      ]
+    },
+    "/benchmark/tf_authorities": {
+      "publishers": [
+        {
+          "node": "tf_authority_audit",
+          "namespace": "/",
+          "type": "std_msgs/msg/String",
+          "gid": "010f92439fe6539900000000000013030000000000000000"
+        }
+      ],
+      "subscribers": []
+    }
+  },
+  "tf_authorities": {
+    "base_footprint->base_link": [
+      "010f9243a3e649dc00000000000014030000000000000000"
+    ],
+    "base_link->camera_link": [
+      "010f9243a3e649dc00000000000014030000000000000000"
+    ],
+    "base_link->front_caster": [
+      "010f9243a3e649dc00000000000014030000000000000000"
+    ],
+    "base_link->laser_link": [
+      "010f9243a3e649dc00000000000014030000000000000000"
+    ],
+    "base_link->rear_caster": [
+      "010f9243a3e649dc00000000000014030000000000000000"
+    ],
+    "camera_link->camera_optical_frame": [
+      "010f9243a3e649dc00000000000014030000000000000000"
+    ],
+    "map->odom": [
+      "010f9243abe6d31f00000000000022030000000000000000"
+    ],
+    "odom->base_footprint": [
+      "010f9243a1e666cb00000000000078030000000000000000"
+    ]
+  },
+  "tf_audit_record": {
+    "stamp": 93.44,
+    "observed_messages": 6006,
+    "tf_authorities": {
+      "base_footprint->base_link": [
+        "010f9243a3e649dc00000000000014030000000000000000"
+      ],
+      "base_link->camera_link": [
+        "010f9243a3e649dc00000000000014030000000000000000"
+      ],
+      "base_link->front_caster": [
+        "010f9243a3e649dc00000000000014030000000000000000"
+      ],
+      "base_link->laser_link": [
+        "010f9243a3e649dc00000000000014030000000000000000"
+      ],
+      "base_link->rear_caster": [
+        "010f9243a3e649dc00000000000014030000000000000000"
+      ],
+      "camera_link->camera_optical_frame": [
+        "010f9243a3e649dc00000000000014030000000000000000"
+      ],
+      "map->odom": [
+        "010f9243abe6d31f00000000000022030000000000000000"
+      ],
+      "odom->base_footprint": [
+        "010f9243a1e666cb00000000000078030000000000000000"
+      ]
+    },
+    "publishers": [
+      {
+        "node": "diff_drive",
+        "namespace": "/",
+        "gid": "010f9243a1e666cb00000000000078030000000000000000"
+      },
+      {
+        "node": "robot_state_publisher",
+        "namespace": "/",
+        "gid": "010f9243a3e649dc00000000000013030000000000000000"
+      },
+      {
+        "node": "robot_state_publisher",
+        "namespace": "/",
+        "gid": "010f9243a3e649dc00000000000014030000000000000000"
+      },
+      {
+        "node": "amcl",
+        "namespace": "/",
+        "gid": "010f9243abe6d31f00000000000022030000000000000000"
+      }
+    ],
+    "runtime_executable_path": "/home/ld/sitp_simulation_v2_runtime/ros2_ws/install/quality_localization_audit/lib/quality_localization_audit/tf_authority_audit"
+  },
+  "tf_audit_age": 0.23999999999999488
+}

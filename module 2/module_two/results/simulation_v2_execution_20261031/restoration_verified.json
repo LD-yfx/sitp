@@ -1,0 +1,55 @@
+{
+  "original_campaign": "/home/ld/sitp/sitp/module 2/module_two/results/simulation_v2_execution_20261031/test_v1",
+  "frozen_sha256": "889bf4166e3a91d67c7fd93315cab932edc40441f911896e623df6831ea654f0",
+  "verified": {
+    "runtime": {
+      "files": 452,
+      "archive_sha256": "6d8309320e0e10cba058af3f9fa1b8eff083272646e778504c2115d0c6eea9fd"
+    },
+    "code": {
+      "files": 222,
+      "archive_sha256": "80a946b28c20dce9beeb54b28847dff95fe147f672e588e7e9388c9f24b9c973"
+    },
+    "config": {
+      "files": 5,
+      "archive_sha256": "20c4c920ac3502ef92da099861abf880228c5e3e80d839887292e09ddf7d7dfb"
+    },
+    "maps": {
+      "files": 33,
+      "archive_sha256": "80ffbcc787d595927b602961abc62652a6b87a4e0c817044d636f354b6d481a6"
+    },
+    "protocol": {
+      "files": 1,
+      "archive_sha256": "e85cd5bc4458fcaedb4e4cfb92eb692427f6b6bc938dee631a8f5cb82a7a14bc"
+    }
+  },
+  "selected_case": "test__test_ring__normal__s100__full",
+  "new_run_command": [
+    "/usr/bin/python3",
+    "-m",
+    "quality_localization_benchmark.runner",
+    "--fusion",
+    "amcl_mlp",
+    "--model-path",
+    "/home/ld/sitp_simulation_v2_restored_test/config/amcl_quality.yaml",
+    "--map-id",
+    "test_ring",
+    "--condition",
+    "normal",
+    "--seed",
+    "100",
+    "--method",
+    "full",
+    "--phase",
+    "test",
+    "--run-id",
+    "test__test_ring__normal__s100__full__restored",
+    "--output",
+    "/home/ld/sitp_simulation_v2_restored_test/new_run",
+    "--ros-domain",
+    "90",
+    "--gazebo-port",
+    "11590"
+  ],
+  "original_files_unchanged": true
+}
