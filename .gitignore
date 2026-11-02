@@ -1,8 +1,49 @@
 /~$计划_多模态定位质量感知导航_扩展版.docx
-# Generated workspaces and relocated local archives
+
+# Local workspaces, archives, and run output
 /runtime/
 /local_artifacts/
+/local_runs/
+/archives/
+/relocation_records/
+/module 2/module_two/results/local_runs/
+**/ros2_ws/build/
+**/ros2_ws/install/
+**/ros2_ws/log/
+
+# Python environments and caches
+.venv/
+venv/
+.conda/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-/local_runs/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Raw simulation recordings and process logs. Models, frozen snapshots,
+# requests, manifests, scientific reports, figures, and demos remain tracked.
+/module 2/module_two/results/simulation_v2_execution_20261031/**/bag/
+/module 2/module_two/results/simulation_v2_execution_20261031/**/ros_logs/
+/module 2/module_two/results/simulation_v2_execution_20261031/**/*.jsonl
+/module 2/module_two/results/simulation_v2_execution_20261031/**/*.log
+/module 2/module_two/results/simulation_v2_execution_20261031/**/module_one.csv
+
+# Local secrets and private credentials
+.env
+.env.*
+.ssh/
+.aws/
+.azure/
+.netrc
+.pypirc
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*.pem
+*.key
+*.p12
+*.pfx
