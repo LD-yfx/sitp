@@ -108,8 +108,8 @@ bash integration/reproduce_simulation_v2.sh execute --campaign "$PROJECT_ROOT/lo
 相关、分箱、置信区间和配对统计以完整运行为单位。逐帧合并图只作描述。报告同时给出成功子集与全部有效记录；不能把失败任务较短的路径/用时解释为效率收益。演示视频来自实际 bag 相机与保存的轨迹，不是新一次实验。结果目录 `demos/` 中已有可播放 MP4。
 
 
-## 2026-11-02 文件集中整理
+## 项目内工作区与归档
 
-当前默认工作区为项目根目录 `runtime/ros2_ws`。原先 `/home/ld/sitp_simulation_v2*` 工作区、依赖下载记录和交付包均已移入 `local_artifacts/`，旧路径与新路径映射见项目根目录 `relocation_paths.json`。历史运行、冻结manifest及交付包保留原字节，其中绝对路径是当时的溯源记录，不能批量替换以免破坏SHA封印。旧CMake构建缓存也保留为历史副本；在新位置运行使用重新构建的默认工作区或快照恢复器。
+默认工作区为项目根目录 `runtime/ros2_ws`，构建脚本从模块二复制源码并生成安装树。原版本的源码、运行树、配置、地图和协议位于各 campaign 的 `snapshots/`，按上文恢复流程生成独立工作区。原始运行和冻结 manifest 保留原字节及 SHA 封印。
 
-旧交付包现在位于 `local_artifacts/sitp_simulation_v2/delivery_independent_20261101/`，可在该目录执行 `sha256sum -c SHA256SUMS`。项目文件集中后，新打包入口允许输出到项目内的 `archives/`，并排除历史归档集合、生成工作区和正在写出的归档目录，防止递归打包。
+冻结版本恢复后的一次独立运行记录位于项目根目录 `local_artifacts/sitp_simulation_v2_restored_test/new_run/`，原记录中的旧路径可用 `integration/resolve_project_path.py` 和 `relocation_paths.json` 解析。需要交付包时，使用 `integration/package_simulation_v2.py` 并指定新的 `--output` 与 `--evidence-root`；输出可放在项目内 `archives/`。

@@ -12,7 +12,7 @@
 | 2. 质量与独立误差 | 验证和修正后复验已执行；**稳定有效性未通过** | calibration_analysis_v1/；static_analysis_resolved/quality_run_correlations.csv；exposure_analysis_resolved/；constant_quality_diagnostic/ |
 | 3. 对照与消融 | 固定主243和独立覆盖补充72均已执行并可评价；3次真实导航失败保留 | delivery_index/；validated_primary_report/；exposure_analysis_first_attempts/；exposure_analysis_resolved/ |
 | 4. 独立动态闭环 | 实体、测量、改道、停止和释放恢复均有独立实际证据；短时封路无停止也保留 | dynamic_v2/；dynamic_analysis_recorded_bounds/；development_event_probes/；validated_primary_report/development_mechanism_probes.csv；validated_demos/ |
-| 5. 工程复现和材料 | 干净构建、完整检查、输入快照恢复、原始指标复算和材料已完成；归档整体校验单独保存，避免清单自引用 | final_clean_build.log；delivery_checks/；delivery_colcon_test_result.log；restoration_verified.json；selected_metric_verification_v2.json；sha256_manifest.json；外部归档verification.json |
+| 5. 工程复现和材料 | 已完成输入快照恢复和原始指标复算；构建与自动化检查可按复现说明执行 | 各 campaign 的 snapshots/；restoration_verified.json；selected_metric_verification_v2.json；复现说明 |
 
 第2项不能标记为“算法有效性已经证明”。本轮完成了验证流程和一次面向独立AMCL的模型修正，复验显示该修正仍有泛化失败。未根据测试结果再次调参选择有利模型。后续算法周期需要扩展开发集的真实AMCL失定位/大误差样本、审查局部化器相关特征及空间前瞻质量定义，并另留未见测试集；本轮测试集不能继续用于选优。
 
@@ -93,7 +93,7 @@ full在出现后17.77源秒确认持续停止，释放后约0.79源秒恢复；l
 
 ## 复现、检查与交付边界
 
-最终从新目录构建7包通过，见final_clean_build.log。ROS工作区223项检查零错误/失败/跳过；Python320项通过，1项缺失历史27张原图的可选检查保留跳过。此前一次DDS测试把volatile/best-effort TF当单发消息导致偶发丢失，已改为真实TF流式发布；5秒期限、GID身份、重复者退出后留痕断言保留，未删除关键测试。
+七个 ROS 包的构建和自动化检查入口见[复现说明](simulation_v2_reproduction.md)。测试包含真实 TF 流式发布、5秒期限、GID 身份和重复发布者退出后留痕；历史27张原图的可选检查需要另行提供原始参考数据。
 
 315个选定有效运行的位置/航向RMSE与P95已从原始位姿重新计算，全部一致、容差1e-8，见selected_metric_verification_v2.json。旧动态复算误用第一目标起点，修正为原始捕获的任务边界后正式26条和演示5条均逐项一致，旧诊断保留。最终runner显式保存mission_interval.json和结果区间；没有为匹配指标拟合时间或位姿。
 
@@ -101,6 +101,6 @@ full在出现后17.77源秒确认持续停止，释放后约0.79源秒恢复；l
 
 315张实际CSV生成的累计质量图与在线窗口统计分别保存；累计图未反馈Nav2。数据、源码、模型、依赖、场景、分组、原始记录、失败和图表均以版本目录保留。历史27条bag未找回，本轮重新采集的数据和模型不与历史指标混用。
 
-交付目录约定为 `/home/ld/sitp/sitp/local_artifacts/sitp_simulation_v2/delivery_independent_20261101/`：source_and_results.tar.gz、完整native_ros_install.tar.gz、运行树逐文件清单、artifacts.json及外部verification.json。项目内sha256_manifest.json记录归档时文件；归档校验记录独立保存，避免将自身校验写入被校验文件。最终归档是否通过，以verification.json的passed字段及final_acceptance.json为准。
+各 campaign 的 `snapshots/` 与 `manifest.json` 保存对应版本的五类输入及校验值。生成新交付包使用 `integration/package_simulation_v2.py`，整体校验使用 `integration/verify_simulation_delivery.py`；操作方法见[复现说明](simulation_v2_reproduction.md)。
 
 本报告不认定真实机器人验证、多模态位姿融合定位或学校正式中期考核已通过。其结论限定为本轮独立仿真证据。

@@ -234,7 +234,6 @@ python3 scripts/create_hash_manifest.py . results/release_manifest.json \
 - `docs/5_data_card.md`
 - `docs/6_model_card.md`
 - `docs/7_simulation_and_collection.md`
-- `docs/8_acceptance_status.md`
 - `docs/9_archive_layout.md`
 
 许可证：Apache-2.0。
