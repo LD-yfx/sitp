@@ -145,9 +145,9 @@ def gazebo_world(map_id, layout):
     </world></sdf>'''
 
 
-def write_worlds(directory):
+def write_worlds(directory, layouts=LAYOUTS):
     directory=Path(directory); directory.mkdir(parents=True,exist_ok=True)
-    for map_id,layout in LAYOUTS.items():
+    for map_id,layout in layouts.items():
         target=directory/map_id; target.mkdir(parents=True,exist_ok=True)
         blocked=occupancy(layout)
         # PGM raster is top row first; world geometry is bottom row first.
@@ -188,7 +188,7 @@ def write_worlds(directory):
             (target/(condition+'.json')).write_text(json.dumps(config,indent=2)+'\n',encoding='utf-8')
     hashes={str(path.relative_to(directory)):hashlib.sha256(path.read_bytes()).hexdigest()
             for path in sorted(directory.rglob('*')) if path.is_file() and path.name!='manifest.json'}
-    (directory/'manifest.json').write_text(json.dumps(dict(layouts=list(LAYOUTS),sha256=hashes),indent=2)+'\n',encoding='utf-8')
+    (directory/'manifest.json').write_text(json.dumps(dict(layouts=list(layouts),sha256=hashes),indent=2)+'\n',encoding='utf-8')
 
 
 def robot_reference():

@@ -4,6 +4,7 @@ from setuptools import find_packages, setup
 setup(
     name='quality_aware_navigation', version='0.1.0',
     packages=find_packages(exclude=['test']),
+    package_data={"quality_aware_navigation": ["horizons.json"]},
     data_files=[
         ('share/ament_index/resource_index/packages', ['resource/quality_aware_navigation']),
         ('share/quality_aware_navigation', ['package.xml']),

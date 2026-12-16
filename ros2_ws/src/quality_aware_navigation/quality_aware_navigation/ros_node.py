@@ -9,15 +9,18 @@ import rclpy
 from rclpy.node import Node
 from rclpy.clock import Clock, ClockType
 from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
-from nav_msgs.msg import OccupancyGrid
-from geometry_msgs.msg import PoseWithCovarianceStamped
+from nav_msgs.msg import OccupancyGrid, Odometry
+from geometry_msgs.msg import PoseWithCovarianceStamped, PoseStamped
+from std_msgs.msg import Float32MultiArray
 from nav2_msgs.msg import Costmap
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from quality_navigation_msgs.msg import QualityGrid as QualityGridMessage
 from .grid import GridSpec, QualityGrid, load_module_one
 from .model import CostModel, CostParameters
 from .forecast import MODES, branch_indices, combine, predict, same_geometry
-from .survey import aggregate, load_survey
+from .survey import aggregate, load_survey, votes
+from .adaptive import AUTO, Sensors
+from .guidance import Guidance, obstacle_mask
 
 
 def stamp_seconds(stamp):
@@ -129,6 +132,8 @@ class QualityCostNode(Node):
         self.input_invalid=False
         self.prediction = self.occupancy = self.covariance = self.survey = None
         self.history = {}
+        self.guidance = self.pose = self.metrics = self.master = None
+        self.auto = p['forward_mode'] in AUTO
         self.probes = None
         self.forward = p['forward_mode'] != 'online'
         if self.forward:
@@ -136,19 +141,29 @@ class QualityCostNode(Node):
                     not math.isfinite(p['virtual_range']) or p['virtual_range'] <= 0 or
                     not math.isfinite(p['robot_radius']) or p['robot_radius'] < 0):
                 raise ValueError('invalid passage gain, virtual range or robot radius')
-            if (p['forward_mode'] not in MODES or p['input_mode'] != 'statistics' or
+            if (p['forward_mode'] not in MODES+AUTO or p['input_mode'] != 'statistics' or
                     p['mode'] not in ('linear', 'full')):
                 raise ValueError('unsupported forecast configuration')
             self.branches = json.loads(Path(p['branches_path']).read_text()) if p['branches_path'] else None
             if p['survey_path']:
-                if p['forward_mode'] not in ('history', 'fused') or not self.branches:
+                if p['forward_mode'] not in ('history', 'fused', 'auto') or not self.branches:
                     raise ValueError('directional survey requires history/fused and two candidate branches')
                 self.survey = load_survey(p['survey_path'], p['score_id'], p['evaluation_id'])
             elif p['forward_mode'] == 'history':
                 raise ValueError('history requires a survey')
             self.sources = self.create_publisher(Costmap, p['output_topic']+'/sources', qos)
             self.create_subscription(OccupancyGrid, p['occupancy_topic'], self.on_occupancy, qos)
-            if p['forward_mode'] == 'fused':
+            if self.auto:
+                if self.branches is not None:
+                    ends = self.branches.get('endpoints') if isinstance(self.branches, dict) else None
+                    if np.shape(ends) != (2, 2) or not np.isfinite(ends).all():
+                        raise ValueError('automatic guidance requires two finite XY endpoints')
+                self.head = json.loads(Path(__file__).with_name('horizons.json').read_text())
+                self.create_subscription(Odometry, '/localization/estimated_odom', self.on_estimate, 10)
+                self.create_subscription(PoseStamped, '/goal_pose', self.on_goal, 10)
+                self.create_subscription(Float32MultiArray, '/localization_quality/metrics', self.on_metrics, 10)
+                self.create_subscription(Costmap, p['output_topic']+'/applied', self.on_master, 5)
+            if self.auto or p['forward_mode'] == 'fused':
                 self.create_subscription(PoseWithCovarianceStamped, '/amcl_pose', self.on_amcl, 10)
         if p['input_mode']=='statistics':
             self.subscription=self.create_subscription(QualityGridMessage,p['statistics_topic'],self.on_statistics,qos)
@@ -165,6 +180,76 @@ class QualityCostNode(Node):
         # deferred sample if simulation pauses before its timestamp is reached.
         self.pending_timer=self.create_timer(0.02,self.flush_pending,
                                              clock=Clock(clock_type=ClockType.STEADY_TIME))
+
+    def on_estimate(self, msg):
+        stamp = stamp_seconds(msg.header.stamp)
+        point = msg.pose.pose.position
+        speed, turn = msg.twist.twist.linear.x, msg.twist.twist.angular.z
+        if (self.grid and msg.header.frame_id == self.grid.spec.frame
+                and all(map(math.isfinite, (point.x, point.y, speed, turn)))
+                and (not self.pose or stamp >= self.pose[0])):
+            self.pose = stamp, (point.x, point.y), speed, turn
+
+    def on_goal(self, msg):
+        if self.grid and msg.header.frame_id == self.grid.spec.frame and self.pose:
+            p = msg.pose.position
+            if math.isfinite(p.x) and math.isfinite(p.y):
+                self.branches = dict(endpoints=[self.pose[1], [p.x, p.y]])
+                self.guidance = None
+
+    def on_metrics(self, msg):
+        d = msg.data
+        if len(d) >= 13:
+            self.metrics = (self.get_clock().now().nanoseconds*1e-9,
+                            *[d[i] if d[11+i] == 1 and 0 <= d[i] <= 1 else None for i in (0, 1)])
+
+    def on_master(self, msg):
+        if self.grid is None:
+            return
+        m = msg.metadata
+        try:
+            master = GridSpec(m.size_x, m.size_y, m.resolution, m.origin.position.x,
+                              m.origin.position.y, frame=msg.header.frame_id)
+            self.master = (stamp_seconds(m.update_time),
+                           obstacle_mask(self.grid.spec, master, msg.data))
+        except ValueError:
+            self.master = None
+
+    def automatic(self, direction, now):
+        spec = self.prediction.spec
+        mode = self.settings['forward_mode']
+        if not self.branches:
+            zero = np.zeros(spec.shape, np.uint8)
+            return zero, zero, dict(forward_mode=mode, decision='waiting_goal')
+        if not self.guidance or self.active_direction != direction:
+            endpoints = self.branches['endpoints']
+            if direction == 'return':
+                endpoints = endpoints[::-1]
+            layers = None
+            if self.survey:
+                layers = votes(self.survey, self.prediction, self.occupancy[0], direction)
+            self.guidance = Guidance(self.prediction, endpoints, mode, layers, self.head)
+            self.active_direction = direction
+        sensors = Sensors()
+        position = None
+        if self.pose and 0 <= now-self.pose[0] <= 1.:
+            position = spec.world_cell(*self.pose[1])
+            sensors.speed, sensors.turn = self.pose[2:]
+        if self.metrics and 0 <= now-self.metrics[0] <= .5:
+            sensors.age = now-self.metrics[0]
+            sensors.laser, sensors.visual = self.metrics[1:]
+        if self.covariance and 0 <= now-self.covariance[0] <= 1.:
+            sensors.sigma, sensors.yaw_sigma = self.covariance[1:]
+        obstacles = None
+        if self.master and 0 <= now-self.master[0] <= 1. and self.master[1].shape == spec.shape:
+            obstacles = self.master[1]
+        costs, sources, info = self.guidance.update(self.grid, now, sensors, position, obstacles,
+                                                    self.settings['passage_gain'])
+        info['master_fresh'] = obstacles is not None
+        if not position or (self.master and obstacles is None):
+            costs.fill(0)
+            info['decision'] = 'stale_pose_or_master'
+        return costs, sources, info
 
     def on_occupancy(self, msg):
         self.occupancy = self.prediction = self.probes = None
@@ -184,7 +269,8 @@ class QualityCostNode(Node):
                 and min(cov[0], cov[7]) >= 0):
             stamp = stamp_seconds(msg.header.stamp)
             if not self.covariance or stamp > self.covariance[0]:
-                self.covariance = stamp, math.sqrt(cov[0]+cov[7])
+                self.covariance = (stamp, math.sqrt(cov[0]+cov[7]),
+                                   math.sqrt(cov[35]) if 0 <= cov[35] < math.inf else None)
 
     def forecast(self, now):
         if self.occupancy is None:
@@ -195,9 +281,15 @@ class QualityCostNode(Node):
             raise ValueError('invalid survey direction')
         if self.prediction is None or not same_geometry(spec, self.prediction.spec):
             self.history.clear()
-            self.probes = branch_indices(spec, self.branches) if self.branches else None
+            self.guidance = self.master = None
+            if not self.auto and self.branches:
+                self.probes = branch_indices(spec, self.branches)
             self.prediction = predict(spec, *self.occupancy, max_range=self.settings['virtual_range'],
                                       radius=self.settings['robot_radius'])
+        if self.auto:
+            costs, sources, info = self.automatic(direction, now)
+            info.update(direction=direction, occupancy_digest=self.prediction.fingerprint)
+            return costs, sources, info
         if self.survey and direction not in self.history:
             self.history[direction] = aggregate(self.survey, self.prediction, self.occupancy[0],
                                                 direction, self.model)
@@ -219,7 +311,7 @@ class QualityCostNode(Node):
             self.pending_rewind_dropped+=int(self.pending is not None)
             self.pending=None
             self.input_invalid=False
-            self.covariance = None
+            self.covariance = self.guidance = self.master = self.pose = self.metrics = None
             self.last_error='clock_rewound_waiting_for_new_snapshot'
         self.last_now=now
 

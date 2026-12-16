@@ -4,7 +4,15 @@
 
 [项目计划](docs/项目计划_多模态定位质量感知导航.docx) · [技术说明](docs/navigation.md) · [仿真验收](docs/simulation_v2_acceptance.md) · [复现实验](docs/simulation_v2_reproduction.md) · [演示视频](demos/index.html)
 
-## 前方选路开发版
+## 自动前方选路
+
+[五阶段实现与复现](docs/automatic_guidance.md) · [交互轨迹对照](results/guidance_20261216/routes.html) · [逐次测试](results/guidance_20261216/trials.csv) · [配对统计](results/guidance_20261216/summary.json)
+
+两张新地图的 120 次有效往返均成功，未记录碰撞。完整融合和原在线模式在全部单程选择同一通道，平均位置 RMSE 分别为 78.23 和 78.09 毫米，尚未验证稳定收益。
+
+使用 `--method full --forward-mode auto_live` 自动提取候选路，结合地图、实时传感器和 AMCL 预测前方风险。已有独立巡检时用 `--forward-mode auto --survey-path 文件路径`。原有默认模式保持不变。
+
+## 手工双通道开发版
 
 [实现、实测结果与复现命令](docs/forward_navigation.md) · [逐次对照](results/forward_dev_20261216/trials.csv)
 

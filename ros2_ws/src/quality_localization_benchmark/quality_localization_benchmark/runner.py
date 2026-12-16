@@ -162,6 +162,9 @@ def source_provenance(share):
     workspace = next((p for p in Path(share).parents if p.name == 'ros2_ws'), None)
     result = {}
     modules = {
+        **{name: ('quality_aware_navigation.'+name,
+                  'quality_aware_navigation/quality_aware_navigation/'+name+'.py')
+           for name in ('adaptive', 'topology', 'guidance', 'uncertainty')},
         'forecast': ('quality_aware_navigation.forecast', 'quality_aware_navigation/quality_aware_navigation/forecast.py'),
         'survey': ('quality_aware_navigation.survey', 'quality_aware_navigation/quality_aware_navigation/survey.py'),
         'forecast_evidence': ('quality_localization_benchmark.forecast_evidence', 'quality_localization_benchmark/quality_localization_benchmark/forecast_evidence.py'),
@@ -188,6 +191,10 @@ def source_provenance(share):
     # Module-one package layouts differ from the new Python packages. Hash its
     # installed tree and the exact source tree instead of guessing import names.
     if workspace:
+        weights = Path(result['guidance']['runtime_path']).with_name('horizons.json')
+        source = Path(result['guidance']['source_path']).with_name('horizons.json')
+        result['horizons'] = dict(runtime_sha256=sha256(weights), source_sha256=sha256(source),
+                                  source_matches_runtime=sha256(weights) == sha256(source))
         for package in ('localization_quality', 'quality_nav2_layer', 'quality_localization_audit'):
             for category, base in (('source', workspace/'src'/package), ('installed', workspace/'install'/package)):
                 result[package+'_'+category] = {
@@ -635,7 +642,7 @@ def main(argv=None):
     parser.add_argument('--map-id', required=True)
     parser.add_argument('--condition', choices=('normal', 'visual', 'laser', 'combined'), default='normal')
     parser.add_argument('--method', choices=METHODS, default='geometric')
-    parser.add_argument('--forward-mode', choices=('online','map','constant','history','fused'), default='online')
+    parser.add_argument('--forward-mode', choices=('online','map','constant','history','fused','auto_map','auto_live','auto'), default='online')
     parser.add_argument('--survey-path', type=str)
     parser.add_argument('--passage-gain', type=float, default=10.)
     parser.add_argument('--phase', choices=('smoke', 'calibration', 'test', 'dynamic'), default='smoke')
@@ -658,12 +665,13 @@ def main(argv=None):
     parser.add_argument('--survey-via', nargs=2, type=float, metavar=('X', 'Y'),
                         help='Collect a separate geometric round trip via this waypoint on both legs.')
     args = parser.parse_args(argv)
+    auto = args.forward_mode.startswith('auto')
     forward = args.forward_mode != 'online'
     if not math.isfinite(args.passage_gain) or args.passage_gain < 0:
         parser.error('passage gain must be finite and nonnegative')
-    if forward and (args.method not in ('full', 'linear') or args.phase != 'smoke' or args.scenario):
+    if forward and (args.method not in ('full', 'linear') or args.phase != 'smoke' or (args.scenario and not auto)):
         parser.error('Forecast trials use full/linear outside the frozen v2 campaigns (smoke phase)')
-    if ((args.survey_path and args.forward_mode not in ('history','fused')) or
+    if ((args.survey_path and args.forward_mode not in ('history','fused','auto')) or
             (not args.survey_path and args.forward_mode == 'history')):
         parser.error('Provide a survey for history, optionally for fused')
     if args.survey_via and (args.phase != 'smoke' or args.method != 'geometric' or
@@ -671,9 +679,9 @@ def main(argv=None):
         parser.error('Survey collection requires a geometric smoke round trip')
     if args.development_event_plan and args.phase != 'smoke':
         parser.error('Development event plans are smoke-only, outside the formal matrix')
-    if (args.phase == 'dynamic' or bool(args.development_event_plan)) != bool(args.scenario):
+    if (args.phase == 'dynamic' or bool(args.development_event_plan) or (auto and bool(args.scenario))) != bool(args.scenario):
         parser.error('--scenario is required exactly for the dynamic phase')
-    if args.phase == 'dynamic' and args.condition != 'normal':
+    if args.scenario and args.condition != 'normal':
         parser.error('dynamic scenarios use the frozen normal condition plus registered events')
     if args.phase == 'calibration' and (args.fusion != 'rule' or args.method != 'geometric'):
         parser.error('Development acquisition requires geometric navigation and rule fusion')
@@ -712,12 +720,20 @@ def main(argv=None):
     import rclpy
     share = Path(get_package_share_directory('quality_localization_benchmark'))
     world = share/'worlds'/args.map_id
+    if not world.is_dir() and args.phase == 'smoke':
+        world = share/'guidance_worlds'/args.map_id
     metadata = json.loads((world/'metadata.json').read_text())
     from .forecast_evidence import branches, route_results
+    from .forecast_evidence import automatic_lines, automatic_results, PROBES
     receipts = []
+    automatic = auto or args.map_id not in PROBES
+    if automatic and not args.survey_via:
+        lines = automatic_lines(world, metadata)
+        write_json(output/'topology.json', lines)
     if forward:
-        lines = branches(args.map_id)
-        write_json(output/'branches.json', lines)
+        if not auto:
+            lines = branches(args.map_id)
+        write_json(output/'branches.json', dict(endpoints=lines['endpoints']) if auto else lines)
         if args.survey_path:
             from quality_aware_navigation.survey import load_survey
             prior = output/'survey.json'
@@ -736,7 +752,7 @@ def main(argv=None):
             parser.error('Development probe must use the registered frozen model')
         dynamic_config=make_development_config(development_plan,metadata,args.seed)
         write_json(output/'development_event_plan.json',development_plan)
-    elif args.phase == 'dynamic':
+    elif args.phase == 'dynamic' or (auto and args.scenario):
         dynamic_config = make_dynamic_config(args.scenario, metadata, args.seed)
     if dynamic_config:
         write_json(output/'dynamic_config.json', dynamic_config)
@@ -1014,7 +1030,11 @@ def main(argv=None):
         diagnostics_last=recorder.diagnostics if recorder else {},
         collision_definition=manifest['collision_definition'])
     result['cost_consumption'] = cost_consumption_summary(read_jsonl(output/'diagnostics.jsonl'), mission_start, mission_end)
-    if args.phase == 'smoke' and not args.scenario and not args.survey_via:
+    if automatic and not args.survey_via:
+        result['forecast'] = dict(mode=args.forward_mode, receipts=receipts,
+            routes=automatic_results(lines, legs, read_jsonl(output/'plans.jsonl'), truth,
+                                     result['error_rows'], getattr(recorder, 'pre_goal_sources', ())))
+    elif args.phase == 'smoke' and not args.scenario and not args.survey_via:
         result['forecast'] = dict(mode=args.forward_mode, receipts=receipts,
             routes=route_results(legs, read_jsonl(output/'plans.jsonl'), truth,
                                  result['error_rows'], args.map_id, getattr(recorder, 'pre_goal_sources', ())))

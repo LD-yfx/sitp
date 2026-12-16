@@ -27,13 +27,17 @@ def sample(msg, lines):
     spec = GridSpec(m.size_x, m.size_y, m.resolution, m.origin.position.x, m.origin.position.y)
     if msg.header.frame_id != 'map' or abs(m.origin.orientation.z) > 1e-6:
         raise ValueError('benchmark probes require axis-aligned map frame')
+    if isinstance(lines, dict):
+        return [np.asarray(msg.data).reshape(spec.shape)[tuple(np.array(
+            [spec.world_cell(*p) for p in line]).T[::-1])] for line in lines['paths']]
     return np.asarray(msg.data)[branch_indices(spec, lines)]
 
 
 def summarize(messages, lines):
     req, sources, applied = (sample(messages[k], lines) for k in ('requested', 'sources', 'applied'))
     result = {}
-    for i, name in enumerate(('south', 'north')):
+    names = range(len(req)) if isinstance(lines, dict) else ('south', 'north')
+    for i, name in enumerate(names):
         result[name] = dict(quality_mean=float(req[i].mean()), master_mean=float(applied[i].mean()),
                             saturated=float((applied[i] == 252).mean()),
                             blocked=float((applied[i] > 252).mean()),
@@ -87,5 +91,53 @@ def route_results(legs, plans, truth, errors, map_id, source_maps=()):
                       if abs(x) <= PROBES[map_id][0]]
             if square:
                 row['branch_rmse_m'] = math.sqrt(sum(square)/len(square))
+        rows.append(row)
+    return rows
+
+
+def automatic_lines(world, meta):
+    """Independent reconstruction for planned and executed route attribution."""
+    import cv2
+    from quality_aware_navigation.forecast import predict
+    from quality_aware_navigation.topology import extract
+    occ = GridSpec(meta['width'], meta['height'], meta['resolution'], *meta['origin'])
+    spec = GridSpec(meta['quality_width'], meta['quality_height'], meta['quality_resolution'], *meta['origin'])
+    pixels = cv2.imread(str(world/'map.pgm'), cv2.IMREAD_GRAYSCALE)
+    prediction = predict(spec, occ, np.where(pixels[::-1] == 254, 0, 100))
+    endpoints = [meta['start'][:2], meta['goal']]
+    net = extract(prediction.safe, *(spec.world_cell(*p) for p in endpoints))
+    return dict(endpoints=endpoints, paths=net.world(spec),
+                forks=[spec.cell_center(*p) for p in net.forks], truncated=net.truncated)
+
+
+def automatic_results(lines, legs, plans, truth, errors, source_maps):
+    from scipy.spatial import cKDTree
+    trees = [cKDTree(line) for line in lines['paths']]
+
+    def match(points):
+        if not trees or len(points) < 2:
+            return None
+        xy = np.asarray(points)[:, :2]
+        # Weight by motion, avoiding stationary samples dominating a match.
+        weights = np.linalg.norm(np.diff(xy, axis=0), axis=1)
+        if weights.sum() < .5:
+            return None
+        distance = [float(np.average(tree.query(xy[1:])[0], weights=weights)) for tree in trees]
+        order = np.argsort(distance)
+        gap = distance[order[1]]-distance[order[0]] if len(trees) > 1 else None
+        return dict(route=int(order[0]) if gap is None or gap > .1 else None, gap_m=gap,
+                    deviation_m=min(distance))
+
+    rows = []
+    for i, leg in enumerate(legs):
+        start, end = leg['mission_start'], leg['mission_end']
+        eligible = [p for p in plans if start <= p['t'] <= end and p['frame'] == 'map'
+                    and len(p['points']) > 1]
+        track = [(p['x'], p['y']) for p in truth if start <= p['t'] <= end]
+        actual = match(track)
+        first = match(eligible[0]['points']) if eligible else None
+        row = dict(first_plan=first, actual=actual, plans=len(eligible))
+        if eligible and i < len(source_maps):
+            row['pre_goal_support'] = initial_support(eligible[0], source_maps[i])
         rows.append(row)
     return rows

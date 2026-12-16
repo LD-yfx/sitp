@@ -76,3 +76,68 @@ def aggregate(survey, prediction, occupancy_spec, direction, model):
     source = np.where(direct_count >= 2, DIRECT, NEIGHBOUR).astype(np.uint8)
     source[count < 2] = 0
     return risk, source
+
+
+def merge_survey(base, addition):
+    """Copy-on-write, conservative expiry, no re-counting repeated traversals."""
+    for key in ('schema', 'model_id', 'map_id', 'occupancy', 'quality', 'occupancy_digest'):
+        if base[key] != addition[key]:
+            raise ValueError('incompatible survey '+key)
+    runs = base['runs']+addition['runs']
+    for field in ('run_id', 'csv_sha256'):
+        if len({r[field] for r in runs}) != len(runs):
+            raise ValueError('duplicate survey '+field)
+    expiry = min(map(datetime.fromisoformat, (base['expires'], addition['expires'])))
+    if expiry <= datetime.now(timezone.utc):
+        raise ValueError('expired survey')
+    return dict(base, runs=runs, expires=expiry.isoformat())
+
+
+def votes(survey, prediction, occupancy_spec, direction):
+    """Per-run quality within 0.6 m walking distance, stopping at unsafe cells."""
+    if (survey['occupancy_digest'] != prediction.fingerprint or
+            not same_geometry(GridSpec(**survey['occupancy']), occupancy_spec) or
+            not same_geometry(GridSpec(**survey['quality']), prediction.spec)):
+        raise ValueError('survey map or grid mismatch')
+    safe = prediction.safe
+    layers, direct = [], []
+    for run in survey['runs']:
+        q, hit = project(run[direction], safe)
+        q[~hit] = np.nan
+        for _ in range(int(.600001/prediction.spec.resolution)):
+            pad = np.pad(q, 1, constant_values=np.nan)
+            near = np.fmin.reduce([pad[2:, 1:-1], pad[:-2, 1:-1], pad[1:-1, 2:], pad[1:-1, :-2]])
+            new = safe & np.isnan(q)
+            q[new] = near[new]
+        layers.append(q)
+        direct.append(hit)
+    return np.stack(layers), np.sum(direct, axis=0)
+
+
+def segments(path, resolution, layers, direct):
+    """Pool votes in directed 0.5 m bins. Leave each independent run out once."""
+    yx = np.asarray(path)[:, ::-1]
+    v = layers[:, yx[:, 0], yx[:, 1]]
+    arc = np.r_[0., np.cumsum(np.linalg.norm(np.diff(yx, axis=0), axis=1))]*resolution
+    bins = np.floor(arc/.5).astype(int)
+    n = bins[-1]+1
+    total = np.zeros((len(v), n))
+    hits = np.zeros_like(total)
+    for row, counts, values in zip(total, hits, v):
+        ok = np.isfinite(values)
+        np.add.at(row, bins[ok], values[ok])
+        np.add.at(counts, bins[ok], 1.)
+    present = hits > 0
+    count = present.sum(0)
+    q = total/np.maximum(hits, 1)
+    mean = q.sum(0)/np.maximum(count, 1)
+    var = ((q-mean)**2*present).sum(0)/np.maximum(count-1, 1)
+    loo = (q.sum(0)-q)/np.maximum(count-present, 1)
+    shift = np.max(abs(loo-mean), axis=0)
+    stable = (count >= 3) & (shift <= .08)
+    weight = np.where(stable, np.minimum(count/4., 1.)/(1+40*var), 0.)
+    source = np.where(direct[yx[:, 0], yx[:, 1]] >= 2, DIRECT, NEIGHBOUR)
+    weight = weight[bins]*np.where(source == DIRECT, 1., .6)
+    weight[~np.isfinite(v).any(0)] = 0.
+    return dict(risk=1-mean[bins], reliability=weight, source=source, count=count[bins],
+                variance=var[bins], loo_shift=shift[bins], bins=bins)

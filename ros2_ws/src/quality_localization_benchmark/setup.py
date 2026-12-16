@@ -4,7 +4,7 @@ from setuptools import setup
 name='quality_localization_benchmark'
 data=[('share/ament_index/resource_index/packages',['resource/'+name]),
       ('share/'+name,['package.xml'])]
-for directory in ('config','launch','robot','worlds'):
+for directory in ('config','launch','robot','worlds','guidance_worlds'):
     for path in Path(directory).rglob('*'):
         if path.is_file() and '__pycache__' not in path.parts:
             data.append(('share/'+name+'/'+str(path.parent),[str(path)]))

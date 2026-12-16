@@ -1,0 +1,826 @@
+{
+  "attempts": 136,
+  "tests": 120,
+  "by_method": {
+    "geometric": {
+      "matched_recommendations": 0,
+      "plan_agreed": 0,
+      "requested": 24,
+      "valid": 24,
+      "success": 24,
+      "collisions": 0,
+      "recognized": 48,
+      "followed": 48,
+      "actual_route_0": 48,
+      "rmse_m": 0.07693765650143526,
+      "p95_m": 0.11588326528984323,
+      "distance_m": 22.353545018418767,
+      "duration_s": 70.83375,
+      "mae_1s_m": null,
+      "mae_2s_m": null,
+      "mae_3s_m": null
+    },
+    "online": {
+      "matched_recommendations": 0,
+      "plan_agreed": 0,
+      "requested": 24,
+      "valid": 24,
+      "success": 24,
+      "collisions": 0,
+      "recognized": 48,
+      "followed": 48,
+      "actual_route_0": 48,
+      "rmse_m": 0.07808800972683509,
+      "p95_m": 0.11783187318855302,
+      "distance_m": 22.33008957701578,
+      "duration_s": 70.94625,
+      "mae_1s_m": null,
+      "mae_2s_m": null,
+      "mae_3s_m": null
+    },
+    "auto_map": {
+      "matched_recommendations": 48,
+      "plan_agreed": 48,
+      "requested": 24,
+      "valid": 24,
+      "success": 24,
+      "collisions": 0,
+      "recognized": 48,
+      "followed": 48,
+      "actual_route_0": 24,
+      "rmse_m": 0.08008543011234313,
+      "p95_m": 0.11883229486006323,
+      "distance_m": 23.34107703082886,
+      "duration_s": 75.3925,
+      "mae_1s_m": null,
+      "mae_2s_m": null,
+      "mae_3s_m": null
+    },
+    "auto_live": {
+      "matched_recommendations": 48,
+      "plan_agreed": 48,
+      "requested": 24,
+      "valid": 24,
+      "success": 24,
+      "collisions": 0,
+      "recognized": 48,
+      "followed": 48,
+      "actual_route_0": 24,
+      "rmse_m": 0.08181317034566336,
+      "p95_m": 0.12405803925985892,
+      "distance_m": 23.327788189761275,
+      "duration_s": 75.12166666666667,
+      "mae_1s_m": 0.022686012384756416,
+      "mae_2s_m": 0.022673398015753157,
+      "mae_3s_m": 0.02266271351010732
+    },
+    "auto": {
+      "matched_recommendations": 48,
+      "plan_agreed": 48,
+      "requested": 24,
+      "valid": 24,
+      "success": 24,
+      "collisions": 0,
+      "recognized": 48,
+      "followed": 48,
+      "actual_route_0": 48,
+      "rmse_m": 0.07822962973926806,
+      "p95_m": 0.11788413358862022,
+      "distance_m": 22.348971810982317,
+      "duration_s": 72.64833333333333,
+      "mae_1s_m": 0.025451062569480595,
+      "mae_2s_m": 0.0255816308830256,
+      "mae_3s_m": 0.025681609773072638
+    }
+  },
+  "paired_auto_minus_baseline": {
+    "geometric": {
+      "rmse_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": 0.0012919732378328015,
+        "ci95": [
+          -0.0016537711536461417,
+          0.003893155469889249
+        ],
+        "sign_flip_p": 0.4375
+      },
+      "p95_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": 0.002000868298777003,
+        "ci95": [
+          -0.0022828671585375187,
+          0.0057835222980081565
+        ],
+        "sign_flip_p": 0.40625
+      },
+      "distance_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": -0.004573207436457505,
+        "ci95": [
+          -0.02007397274660579,
+          0.010908277730185212
+        ],
+        "sign_flip_p": 0.59375
+      },
+      "duration_s": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": 1.8145833333333314,
+        "ci95": [
+          1.2679166666666646,
+          2.3449999999999984
+        ],
+        "sign_flip_p": 0.03125
+      },
+      "changed_legs": 0
+    },
+    "online": {
+      "rmse_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": 0.00014162001243296293,
+        "ci95": [
+          -0.0008995802684151812,
+          0.0013676752267970695
+        ],
+        "sign_flip_p": 0.78125
+      },
+      "p95_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": 5.2260400067224294e-05,
+        "ci95": [
+          -0.004465850587488887,
+          0.004722953269179319
+        ],
+        "sign_flip_p": 1.0
+      },
+      "distance_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": 0.018882233966529178,
+        "ci95": [
+          -0.001346075603964608,
+          0.04092382445069672
+        ],
+        "sign_flip_p": 0.21875
+      },
+      "duration_s": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": 1.702083333333335,
+        "ci95": [
+          1.0520833333333357,
+          2.3016666666666676
+        ],
+        "sign_flip_p": 0.03125
+      },
+      "changed_legs": 0
+    },
+    "auto_map": {
+      "rmse_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": -0.0018558003730750692,
+        "ci95": [
+          -0.00628056474379983,
+          0.0021054290129228054
+        ],
+        "sign_flip_p": 0.5
+      },
+      "p95_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": -0.0009481612714429688,
+        "ci95": [
+          -0.005789225317522159,
+          0.0030256384618974224
+        ],
+        "sign_flip_p": 0.71875
+      },
+      "distance_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": -0.992105219846549,
+        "ci95": [
+          -1.6678066183279487,
+          -0.318221830818697
+        ],
+        "sign_flip_p": 0.15625
+      },
+      "duration_s": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": -2.744166666666667,
+        "ci95": [
+          -4.317083333333334,
+          -1.0895833333333347
+        ],
+        "sign_flip_p": 0.0625
+      },
+      "changed_legs": 24
+    },
+    "auto_live": {
+      "rmse_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": -0.0035835406063952978,
+        "ci95": [
+          -0.007010206261454112,
+          -0.000989483394087622
+        ],
+        "sign_flip_p": 0.0625
+      },
+      "p95_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": -0.006173905671238669,
+        "ci95": [
+          -0.013062523000034987,
+          0.0007371826640015766
+        ],
+        "sign_flip_p": 0.21875
+      },
+      "distance_m": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": -0.978816378778966,
+        "ci95": [
+          -1.6581576592977771,
+          -0.30469802165697174
+        ],
+        "sign_flip_p": 0.21875
+      },
+      "duration_s": {
+        "pairs": 24,
+        "blocks": 6,
+        "delta": -2.473333333333336,
+        "ci95": [
+          -4.124166666666668,
+          -0.8140312500000457
+        ],
+        "sign_flip_p": 0.0625
+      },
+      "changed_legs": 24
+    }
+  },
+  "by_world": {
+    "fork_detour": {
+      "geometric": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 12,
+        "valid": 12,
+        "success": 12,
+        "collisions": 0,
+        "recognized": 24,
+        "followed": 24,
+        "actual_route_0": 24,
+        "rmse_m": 0.07877790200535402,
+        "p95_m": 0.12074007623538713,
+        "distance_m": 23.116256853622705,
+        "duration_s": 72.78333333333335,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "online": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 12,
+        "valid": 12,
+        "success": 12,
+        "collisions": 0,
+        "recognized": 24,
+        "followed": 24,
+        "actual_route_0": 24,
+        "rmse_m": 0.07850539420659268,
+        "p95_m": 0.11972789299085208,
+        "distance_m": 23.074331105781923,
+        "duration_s": 73.25166666666668,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_map": {
+        "matched_recommendations": 24,
+        "plan_agreed": 24,
+        "requested": 12,
+        "valid": 12,
+        "success": 12,
+        "collisions": 0,
+        "recognized": 24,
+        "followed": 24,
+        "actual_route_0": 0,
+        "rmse_m": 0.08443991941835109,
+        "p95_m": 0.1227815896196494,
+        "distance_m": 25.08058248468889,
+        "duration_s": 78.99916666666668,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_live": {
+        "matched_recommendations": 24,
+        "plan_agreed": 24,
+        "requested": 12,
+        "valid": 12,
+        "success": 12,
+        "collisions": 0,
+        "recognized": 24,
+        "followed": 24,
+        "actual_route_0": 0,
+        "rmse_m": 0.08428715944213723,
+        "p95_m": 0.12871750326680245,
+        "distance_m": 25.071281395832813,
+        "duration_s": 78.81583333333334,
+        "mae_1s_m": 0.02191624262861303,
+        "mae_2s_m": 0.021691798324870185,
+        "mae_3s_m": 0.02146909239806002
+      },
+      "auto": {
+        "matched_recommendations": 24,
+        "plan_agreed": 24,
+        "requested": 12,
+        "valid": 12,
+        "success": 12,
+        "collisions": 0,
+        "recognized": 24,
+        "followed": 24,
+        "actual_route_0": 24,
+        "rmse_m": 0.07809983118036819,
+        "p95_m": 0.11999144542822508,
+        "distance_m": 23.095922846283912,
+        "duration_s": 74.28666666666668,
+        "mae_1s_m": 0.028127832098899103,
+        "mae_2s_m": 0.02830258550793195,
+        "mae_3s_m": 0.02839001686456263
+      }
+    },
+    "fork_equal": {
+      "geometric": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 12,
+        "valid": 12,
+        "success": 12,
+        "collisions": 0,
+        "recognized": 24,
+        "followed": 24,
+        "actual_route_0": 24,
+        "rmse_m": 0.0750974109975165,
+        "p95_m": 0.11102645434429935,
+        "distance_m": 21.59083318321483,
+        "duration_s": 68.88416666666667,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "online": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 12,
+        "valid": 12,
+        "success": 12,
+        "collisions": 0,
+        "recognized": 24,
+        "followed": 24,
+        "actual_route_0": 24,
+        "rmse_m": 0.07767062524707753,
+        "p95_m": 0.11593585338625395,
+        "distance_m": 21.585848048249645,
+        "duration_s": 68.64083333333333,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_map": {
+        "matched_recommendations": 24,
+        "plan_agreed": 24,
+        "requested": 12,
+        "valid": 12,
+        "success": 12,
+        "collisions": 0,
+        "recognized": 24,
+        "followed": 24,
+        "actual_route_0": 24,
+        "rmse_m": 0.07573094080633518,
+        "p95_m": 0.11488300010047703,
+        "distance_m": 21.601571576968833,
+        "duration_s": 71.78583333333334,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_live": {
+        "matched_recommendations": 24,
+        "plan_agreed": 24,
+        "requested": 12,
+        "valid": 12,
+        "success": 12,
+        "collisions": 0,
+        "recognized": 24,
+        "followed": 24,
+        "actual_route_0": 24,
+        "rmse_m": 0.07933918124918948,
+        "p95_m": 0.11939857525291535,
+        "distance_m": 21.584294983689745,
+        "duration_s": 71.42750000000001,
+        "mae_1s_m": 0.0234557821408998,
+        "mae_2s_m": 0.023654997706636125,
+        "mae_3s_m": 0.023856334622154612
+      },
+      "auto": {
+        "matched_recommendations": 24,
+        "plan_agreed": 24,
+        "requested": 12,
+        "valid": 12,
+        "success": 12,
+        "collisions": 0,
+        "recognized": 24,
+        "followed": 24,
+        "actual_route_0": 24,
+        "rmse_m": 0.07835942829816794,
+        "p95_m": 0.11577682174901543,
+        "distance_m": 21.60202077568071,
+        "duration_s": 71.01,
+        "mae_1s_m": 0.02277429304006208,
+        "mae_2s_m": 0.022860676258119248,
+        "mae_3s_m": 0.02297320268158265
+      }
+    }
+  },
+  "by_condition": {
+    "combined": {
+      "geometric": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.0757510235842185,
+        "p95_m": 0.11634656969690967,
+        "distance_m": 22.38160600558386,
+        "duration_s": 70.77,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "online": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.07776626435513702,
+        "p95_m": 0.11881623582833394,
+        "distance_m": 22.324133270209618,
+        "duration_s": 70.90333333333334,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_map": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 6,
+        "rmse_m": 0.07951038840050953,
+        "p95_m": 0.12029100165265645,
+        "distance_m": 23.328824876213066,
+        "duration_s": 75.83,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_live": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 6,
+        "rmse_m": 0.08418919682019425,
+        "p95_m": 0.1367160030535798,
+        "distance_m": 23.329874617747404,
+        "duration_s": 75.49333333333333,
+        "mae_1s_m": 0.0246533556579842,
+        "mae_2s_m": 0.024713390831238215,
+        "mae_3s_m": 0.024858537593480712
+      },
+      "auto": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.0770288281064291,
+        "p95_m": 0.11778113435769323,
+        "distance_m": 22.35623385674636,
+        "duration_s": 72.58166666666666,
+        "mae_1s_m": 0.029097727080390646,
+        "mae_2s_m": 0.029209693836209916,
+        "mae_3s_m": 0.029257662518681744
+      }
+    },
+    "laser": {
+      "geometric": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.07825073436338993,
+        "p95_m": 0.11733135823917167,
+        "distance_m": 22.344561055097483,
+        "duration_s": 70.985,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "online": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.07664893944837309,
+        "p95_m": 0.11613607581159331,
+        "distance_m": 22.32598439006772,
+        "duration_s": 71.70333333333333,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_map": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 6,
+        "rmse_m": 0.07941583882867247,
+        "p95_m": 0.11234651735963587,
+        "distance_m": 23.348759031356824,
+        "duration_s": 74.74833333333333,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_live": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 6,
+        "rmse_m": 0.08138596254672983,
+        "p95_m": 0.12106280534266577,
+        "distance_m": 23.326685408138534,
+        "duration_s": 75.01166666666668,
+        "mae_1s_m": 0.02207729040492305,
+        "mae_2s_m": 0.022024528190982894,
+        "mae_3s_m": 0.021920270380782456
+      },
+      "auto": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.07674523061103654,
+        "p95_m": 0.11662098232794571,
+        "distance_m": 22.39272260711026,
+        "duration_s": 72.90833333333332,
+        "mae_1s_m": 0.02392998466153838,
+        "mae_2s_m": 0.024057839392353262,
+        "mae_3s_m": 0.024186812674718644
+      }
+    },
+    "normal": {
+      "geometric": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.07613888137237,
+        "p95_m": 0.11533102135670599,
+        "distance_m": 22.363407260556524,
+        "duration_s": 71.32000000000001,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "online": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.07968504187741328,
+        "p95_m": 0.11745271785577528,
+        "distance_m": 22.346300328031003,
+        "duration_s": 70.34166666666668,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_map": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 6,
+        "rmse_m": 0.07835861974984354,
+        "p95_m": 0.12139521894373458,
+        "distance_m": 23.345153893844707,
+        "duration_s": 75.41166666666668,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_live": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 6,
+        "rmse_m": 0.08079610197044894,
+        "p95_m": 0.12072794353592371,
+        "distance_m": 23.353008042138985,
+        "duration_s": 74.96833333333335,
+        "mae_1s_m": 0.02149823216294038,
+        "mae_2s_m": 0.021455213529502984,
+        "mae_3s_m": 0.021434540828280155
+      },
+      "auto": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.08092216581972038,
+        "p95_m": 0.12260636285906973,
+        "distance_m": 22.31337196537763,
+        "duration_s": 72.76833333333333,
+        "mae_1s_m": 0.024064165534894544,
+        "mae_2s_m": 0.02429769059367931,
+        "mae_3s_m": 0.02453254368379845
+      }
+    },
+    "visual": {
+      "geometric": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.07760998668576262,
+        "p95_m": 0.11452411186658566,
+        "distance_m": 22.32460575243722,
+        "duration_s": 70.25999999999999,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "online": {
+        "matched_recommendations": 0,
+        "plan_agreed": 0,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.07825179322641702,
+        "p95_m": 0.11892246325850954,
+        "distance_m": 22.323940319754794,
+        "duration_s": 70.83666666666666,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_map": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 6,
+        "rmse_m": 0.08305687347034699,
+        "p95_m": 0.12129644148422593,
+        "distance_m": 23.341570321900843,
+        "duration_s": 75.58,
+        "mae_1s_m": null,
+        "mae_2s_m": null,
+        "mae_3s_m": null
+      },
+      "auto_live": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 6,
+        "rmse_m": 0.08088142004528044,
+        "p95_m": 0.11772540510726638,
+        "distance_m": 23.30158469102018,
+        "duration_s": 75.01333333333334,
+        "mae_1s_m": 0.022515171313178036,
+        "mae_2s_m": 0.02250045951128853,
+        "mae_3s_m": 0.022437505237885947
+      },
+      "auto": {
+        "matched_recommendations": 12,
+        "plan_agreed": 12,
+        "requested": 6,
+        "valid": 6,
+        "success": 6,
+        "collisions": 0,
+        "recognized": 12,
+        "followed": 12,
+        "actual_route_0": 12,
+        "rmse_m": 0.07822229441988626,
+        "p95_m": 0.11452805480977231,
+        "distance_m": 22.333558814694992,
+        "duration_s": 72.335,
+        "mae_1s_m": 0.024712373001098797,
+        "mae_2s_m": 0.02476129970985991,
+        "mae_3s_m": 0.024749420215091727
+      }
+    }
+  }
+}
