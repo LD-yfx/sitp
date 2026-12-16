@@ -5,8 +5,13 @@
 /local_artifacts/
 /local_runs/
 /archives/
+/archive/*.tar.zst
+/archive/restored/
+/archive/*.partial
+/results/verification/
+/ros2_ws/*.log
 /relocation_records/
-/module 2/module_two/results/local_runs/
+/results/local_runs/
 **/ros2_ws/build/
 **/ros2_ws/install/
 **/ros2_ws/log/
@@ -25,11 +30,11 @@ htmlcov/
 
 # Raw simulation recordings and process logs. Models, frozen snapshots,
 # requests, manifests, scientific reports, figures, and demos remain tracked.
-/module 2/module_two/results/simulation_v2_execution_20261031/**/bag/
-/module 2/module_two/results/simulation_v2_execution_20261031/**/ros_logs/
-/module 2/module_two/results/simulation_v2_execution_20261031/**/*.jsonl
-/module 2/module_two/results/simulation_v2_execution_20261031/**/*.log
-/module 2/module_two/results/simulation_v2_execution_20261031/**/module_one.csv
+/results/simulation_v2_execution_20261031/**/bag/
+/results/simulation_v2_execution_20261031/**/ros_logs/
+/results/simulation_v2_execution_20261031/**/*.jsonl
+/results/simulation_v2_execution_20261031/**/*.log
+/results/simulation_v2_execution_20261031/**/module_one.csv
 
 # Local secrets and private credentials
 .env

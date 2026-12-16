@@ -1,0 +1,1 @@
+../../../../ros2_ws/src/localization_quality/docs/6_model_card.md
