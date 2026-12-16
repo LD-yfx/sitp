@@ -56,6 +56,8 @@ void QualityCostLayer::onInitialize()
     [this](nav2_msgs::msg::Costmap::ConstSharedPtr message) {
       receiveMap(std::move(message));
     }, options);
+  applied_ = node->create_publisher<nav2_msgs::msg::Costmap>(topic + "/applied", 5);
+  applied_->on_activate();
   current_ = true;
   RCLCPP_INFO(logger_, "Quality layer subscribes to %s (%s, unknown=%u, stale=%u)",
     topic.c_str(), combination.c_str(), unsigned(unknown_cost_), unsigned(stale_cost_));
@@ -202,6 +204,29 @@ void QualityCostLayer::updateCosts(
       }
       master.setCost(i, j, combineCost(master_cost, quality_cost, combination_));
     }
+  }
+  // Acknowledge only fresh, fully applied forecast frames. The source stamp
+  // identifies the input grid, update_time is when the plugin finished writing.
+  if (!stale && map && map->metadata.layer.rfind("forecast/", 0) == 0 &&
+    applied_->get_subscription_count() && min_i == 0 && min_j == 0 &&
+    max_i == static_cast<int>(master.getSizeInCellsX()) &&
+    max_j == static_cast<int>(master.getSizeInCellsY()))
+  {
+    nav2_msgs::msg::Costmap receipt;
+    receipt.header.frame_id = layered_costmap_->getGlobalFrameID();
+    receipt.header.stamp = map->header.stamp;
+    auto & m = receipt.metadata;
+    m.layer = map->metadata.layer;
+    m.update_time = clock_->now();
+    m.size_x = master.getSizeInCellsX();
+    m.size_y = master.getSizeInCellsY();
+    m.resolution = master.getResolution();
+    m.origin.position.x = master.getOriginX();
+    m.origin.position.y = master.getOriginY();
+    m.origin.orientation.w = 1.0;
+    auto * data = master.getCharMap();
+    receipt.data.assign(data, data + static_cast<size_t>(m.size_x) * m.size_y);
+    applied_->publish(receipt);
   }
   // A complete conservative map has been produced. Marking current_ false would
   // prevent Nav2 from planning at all, defeating this explicitly chosen fallback.

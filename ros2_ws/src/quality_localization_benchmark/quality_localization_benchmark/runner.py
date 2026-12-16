@@ -162,6 +162,9 @@ def source_provenance(share):
     workspace = next((p for p in Path(share).parents if p.name == 'ros2_ws'), None)
     result = {}
     modules = {
+        'forecast': ('quality_aware_navigation.forecast', 'quality_aware_navigation/quality_aware_navigation/forecast.py'),
+        'survey': ('quality_aware_navigation.survey', 'quality_aware_navigation/quality_aware_navigation/survey.py'),
+        'forecast_evidence': ('quality_localization_benchmark.forecast_evidence', 'quality_localization_benchmark/quality_localization_benchmark/forecast_evidence.py'),
         'runner': ('quality_localization_benchmark.runner', 'quality_localization_benchmark/quality_localization_benchmark/runner.py'),
         'evaluation': ('quality_localization_benchmark.evaluation', 'quality_localization_benchmark/quality_localization_benchmark/evaluation.py'),
         'quality_coverage': ('quality_localization_benchmark.quality_coverage', 'quality_localization_benchmark/quality_localization_benchmark/quality_coverage.py'),
@@ -274,6 +277,64 @@ def create_recorder(output, metadata):
                            durability=DurabilityPolicy.TRANSIENT_LOCAL))
             self.events_client = self.create_client(Trigger, '/benchmark/events/start')
             self.ready_client = self.create_client(GetState, '/bt_navigator/get_state')
+
+        def monitor_forecast(self, mode, lines):
+            from nav2_msgs.msg import Costmap
+            self.forecast_frames = {}
+            self.pre_goal_sources = []
+            self.forecast_mode = mode
+            self.lines = lines
+            topic = '/localization_quality/navigation_cost'
+            for name, suffix in (('requested', ''), ('sources', '/sources'), ('applied', '/applied')):
+                self.create_subscription(Costmap, topic+suffix,
+                                         lambda msg, k=name: self.forecast_message(k, msg), 10)
+
+        def forecast_message(self, kind, msg):
+            if not msg.metadata.layer.startswith('forecast/'):
+                return
+            stamp = stamp_seconds(msg.header.stamp)
+            frame = self.forecast_frames.setdefault(stamp, {})
+            frame[kind] = msg
+            if kind == 'applied':
+                frame['received'] = self.now_seconds()
+            while len(self.forecast_frames) > 20:
+                del self.forecast_frames[min(self.forecast_frames)]
+
+        def prepare_direction(self, direction):
+            from rcl_interfaces.srv import SetParameters
+            from .forecast_evidence import summarize
+            client = self.create_client(SetParameters, '/quality_cost_node/set_parameters')
+            try:
+                if not client.wait_for_service(timeout_sec=5.):
+                    raise TimeoutError('cost parameter service missing')
+                param = Parameter('direction', value=direction).to_parameter_msg()
+                result = self.future(client.call_async(SetParameters.Request(parameters=[param])), 5.)
+                if not result.results[0].successful:
+                    raise RuntimeError('cannot switch survey direction')
+            finally:
+                self.destroy_client(client)
+            since = self.now_seconds()
+            deadline = time.monotonic()+10.
+            prefix = f'forecast/{self.forecast_mode}/{direction}/'
+            while time.monotonic() < deadline:
+                self.spin(.025)
+                now = self.now_seconds()
+                for stamp, msgs in sorted(self.forecast_frames.items(), reverse=True):
+                    if stamp < since or not 0 <= now-stamp <= 1. or 'received' not in msgs:
+                        continue
+                    if not all(k in msgs for k in ('requested', 'sources', 'applied')):
+                        continue
+                    layer = msgs['applied'].metadata.layer
+                    updated = stamp_seconds(msgs['applied'].metadata.update_time)
+                    if (not layer.startswith(prefix) or not stamp <= updated <= now or
+                            any(msgs[k].metadata.layer != layer for k in ('requested', 'sources'))):
+                        continue
+                    report = dict(source=stamp, applied=updated, received=msgs['received'],
+                                  layer=layer, branches=summarize(msgs, self.lines))
+                    self.pre_goal_sources.append(msgs['sources'])
+                    self.log('forecast_ready', report)
+                    return report
+            raise TimeoutError('no matching fresh Nav2 forecast receipt')
 
         def now_seconds(self):
             return self.get_clock().now().nanoseconds*1.e-9
@@ -574,6 +635,9 @@ def main(argv=None):
     parser.add_argument('--map-id', required=True)
     parser.add_argument('--condition', choices=('normal', 'visual', 'laser', 'combined'), default='normal')
     parser.add_argument('--method', choices=METHODS, default='geometric')
+    parser.add_argument('--forward-mode', choices=('online','map','constant','history','fused'), default='online')
+    parser.add_argument('--survey-path', type=str)
+    parser.add_argument('--passage-gain', type=float, default=10.)
     parser.add_argument('--phase', choices=('smoke', 'calibration', 'test', 'dynamic'), default='smoke')
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--scenario', choices=SCENARIOS)
@@ -591,7 +655,20 @@ def main(argv=None):
                         help='Total mission wall limit; default max(600,4*source-time budget).')
     parser.add_argument('--one-way', action='store_true', help='Smoke only; formal missions revisit the start.')
     parser.add_argument('--no-bag', action='store_true', help='Smoke only; formal trials preserve raw sensor bags.')
+    parser.add_argument('--survey-via', nargs=2, type=float, metavar=('X', 'Y'),
+                        help='Collect a separate geometric round trip via this waypoint on both legs.')
     args = parser.parse_args(argv)
+    forward = args.forward_mode != 'online'
+    if not math.isfinite(args.passage_gain) or args.passage_gain < 0:
+        parser.error('passage gain must be finite and nonnegative')
+    if forward and (args.method not in ('full', 'linear') or args.phase != 'smoke' or args.scenario):
+        parser.error('Forecast trials use full/linear outside the frozen v2 campaigns (smoke phase)')
+    if ((args.survey_path and args.forward_mode not in ('history','fused')) or
+            (not args.survey_path and args.forward_mode == 'history')):
+        parser.error('Provide a survey for history, optionally for fused')
+    if args.survey_via and (args.phase != 'smoke' or args.method != 'geometric' or
+                            args.scenario or args.one_way or not all(map(math.isfinite, args.survey_via))):
+        parser.error('Survey collection requires a geometric smoke round trip')
     if args.development_event_plan and args.phase != 'smoke':
         parser.error('Development event plans are smoke-only, outside the formal matrix')
     if (args.phase == 'dynamic' or bool(args.development_event_plan)) != bool(args.scenario):
@@ -636,6 +713,16 @@ def main(argv=None):
     share = Path(get_package_share_directory('quality_localization_benchmark'))
     world = share/'worlds'/args.map_id
     metadata = json.loads((world/'metadata.json').read_text())
+    from .forecast_evidence import branches, route_results
+    receipts = []
+    if forward:
+        lines = branches(args.map_id)
+        write_json(output/'branches.json', lines)
+        if args.survey_path:
+            from quality_aware_navigation.survey import load_survey
+            prior = output/'survey.json'
+            prior.write_bytes(Path(args.survey_path).read_bytes())
+            load_survey(prior, (model_report or {}).get('model_sha256', 'rule'), run_id)
     if args.phase == 'calibration' and metadata['split'] != 'development':
         parser.error('Calibration cannot use the held-out test maps.')
     if args.phase in ('test', 'dynamic') and metadata['split'] != 'test':
@@ -659,6 +746,8 @@ def main(argv=None):
                          else metadata['mission_waypoints'])
     if args.one_way:
         planned_waypoints = planned_waypoints[:1]
+    if args.survey_via:
+        planned_waypoints = [args.survey_via, metadata['goal'], args.survey_via, start[:2]]
     budget_key = 'calibration_time_limit_sec' if args.phase == 'calibration' else 'mission_time_limit_sec'
     sim_budget = args.sim_timeout if args.sim_timeout is not None else metadata[budget_key]
     wall_budget = args.wall_timeout if args.wall_timeout is not None else max(600., 4*sim_budget)
@@ -680,6 +769,9 @@ def main(argv=None):
                       world/(args.condition+'.json'), share/'robot/research_robot.urdf.xacro',
                       share/'config/nav2_localization.yaml', share/'launch/benchmark.launch.py']+
                       sorted((share/'config').glob('*.yaml'))})
+    if forward:
+        manifest['forecast_inputs'] = {p.name:sha256(p) for p in (output/'branches.json', output/'survey.json')
+                                       if p.exists()}
     write_json(output/'manifest.json', manifest)
     launch_args = dict(world=world/'world.sdf', map=world/'map.yaml',
         robot=share/'robot/research_robot.urdf.xacro', zones_json=world/(args.condition+'.json'),
@@ -694,6 +786,11 @@ def main(argv=None):
         fusion_mlp_enabled=str(effective_fusion == 'amcl_mlp').lower())
     if args.method == 'full_rule':
         launch_args['cost_mode'] = 'full'
+    if forward:
+        launch_args.update(forward_mode=args.forward_mode, evaluation_id=run_id, passage_gain=args.passage_gain,
+                           score_id=(model_report or {}).get('model_sha256', 'rule'),
+                           branches_path=output/'branches.json',
+                           survey_path=output/'survey.json' if args.survey_path else '')
     if dynamic_config:
         launch_args.update(dynamic_enabled='true', dynamic_scenario=args.scenario,
             dynamic_metadata=world/'metadata.json', dynamic_config=output/'dynamic_config.json',
@@ -717,6 +814,8 @@ def main(argv=None):
     try:
         rclpy.init(args=[])
         recorder = create_recorder(output, metadata)
+        if forward:
+            recorder.monitor_forecast(args.forward_mode, lines)
         launch_log = (output/'launch.log').open('w', encoding='utf-8'); logs.append(launch_log)
         launch_process = subprocess.Popen(launch_command, stdout=launch_log, stderr=subprocess.STDOUT,
                                           start_new_session=True)
@@ -724,7 +823,8 @@ def main(argv=None):
             bag_log = (output/'bag.log').open('w', encoding='utf-8'); logs.append(bag_log)
             bag_process = subprocess.Popen(['ros2', 'bag', 'record', '-o', str(output/'bag'),
                 '--compression-mode', 'file', '--compression-format', 'zstd',
-                '--qos-profile-overrides-path', str(share/'config/recording_qos.yaml')]+BAG_TOPICS,
+                '--qos-profile-overrides-path', str(share/'config/recording_qos.yaml')]+BAG_TOPICS+
+                (['/localization_quality/navigation_cost/'+k for k in ('sources','applied')] if forward else []),
                 stdout=bag_log, stderr=subprocess.STDOUT, start_new_session=True)
         print(json.dumps(dict(event='starting', run_id=run_id)), flush=True)
         recorder.wait_ready(launch_process, args.startup_timeout)
@@ -764,6 +864,8 @@ def main(argv=None):
             event_start = recorder.start_events()
             recorder.log('events', dict(t=recorder.now_seconds(), event='dynamic_epoch_armed', **event_start))
         for index, goal in enumerate(planned_waypoints):
+            if forward:
+                receipts.append(recorder.prepare_direction('outbound' if index == 0 else 'return'))
             remaining_sim = sim_budget-(recorder.now_seconds()-mission_start)
             remaining_wall = wall_budget-(time.monotonic()-mission_wall_start)
             if min(remaining_sim, remaining_wall) <= 0:
@@ -912,6 +1014,10 @@ def main(argv=None):
         diagnostics_last=recorder.diagnostics if recorder else {},
         collision_definition=manifest['collision_definition'])
     result['cost_consumption'] = cost_consumption_summary(read_jsonl(output/'diagnostics.jsonl'), mission_start, mission_end)
+    if args.phase == 'smoke' and not args.scenario and not args.survey_via:
+        result['forecast'] = dict(mode=args.forward_mode, receipts=receipts,
+            routes=route_results(legs, read_jsonl(output/'plans.jsonl'), truth,
+                                 result['error_rows'], args.map_id, getattr(recorder, 'pre_goal_sources', ())))
     if mission_start is not None and mission_end is not None and mission_end > mission_start:
         quality_coverage = summarize_quality_coverage(read_jsonl(output/'quality_stats.jsonl'),
             read_jsonl(output/'plans.jsonl'), estimates, truth, metadata, mission_start, mission_end)

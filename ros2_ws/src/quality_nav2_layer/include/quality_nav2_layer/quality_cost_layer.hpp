@@ -30,6 +30,7 @@ private:
   bool resolveTransform(const std::string & source_frame, PlanarTransform & transform);
 
   rclcpp::Subscription<nav2_msgs::msg::Costmap>::SharedPtr subscription_;
+  rclcpp_lifecycle::LifecyclePublisher<nav2_msgs::msg::Costmap>::SharedPtr applied_;
   std::mutex map_mutex_;
   nav2_msgs::msg::Costmap::ConstSharedPtr latest_map_;
   std::chrono::steady_clock::time_point received_at_{};

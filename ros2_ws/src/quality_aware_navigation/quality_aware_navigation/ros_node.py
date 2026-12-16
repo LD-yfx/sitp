@@ -2,6 +2,7 @@
 import math
 import time
 import hashlib
+import json
 from pathlib import Path
 import numpy as np
 import rclpy
@@ -9,11 +10,14 @@ from rclpy.node import Node
 from rclpy.clock import Clock, ClockType
 from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
 from nav_msgs.msg import OccupancyGrid
+from geometry_msgs.msg import PoseWithCovarianceStamped
 from nav2_msgs.msg import Costmap
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from quality_navigation_msgs.msg import QualityGrid as QualityGridMessage
 from .grid import GridSpec, QualityGrid, load_module_one
 from .model import CostModel, CostParameters
+from .forecast import MODES, branch_indices, combine, predict, same_geometry
+from .survey import aggregate, load_survey
 
 
 def stamp_seconds(stamp):
@@ -81,6 +85,10 @@ class QualityCostNode(Node):
             'publish_period':0.5,'source_timeout':2.0,'stale_cost':200,
             'future_max_lead':0.2,'pending_wall_timeout':1.0,
             'csv_path':'','csv_as_of':-1.0,
+            'forward_mode':'online', 'occupancy_topic':'/map', 'virtual_range':20.,
+            'survey_path':'', 'score_id':'', 'evaluation_id':'', 'direction':'outbound',
+            'branches_path':'', 'robot_radius':.32,
+            'passage_gain':10.,
         }
         for key,value in defaults.items():
             self.declare_parameter(key,value)
@@ -119,6 +127,29 @@ class QualityCostNode(Node):
         self.pending_rewind_dropped=0
         self.last_error='waiting_for_quality'
         self.input_invalid=False
+        self.prediction = self.occupancy = self.covariance = self.survey = None
+        self.history = {}
+        self.probes = None
+        self.forward = p['forward_mode'] != 'online'
+        if self.forward:
+            if (not math.isfinite(p['passage_gain']) or p['passage_gain'] < 0 or
+                    not math.isfinite(p['virtual_range']) or p['virtual_range'] <= 0 or
+                    not math.isfinite(p['robot_radius']) or p['robot_radius'] < 0):
+                raise ValueError('invalid passage gain, virtual range or robot radius')
+            if (p['forward_mode'] not in MODES or p['input_mode'] != 'statistics' or
+                    p['mode'] not in ('linear', 'full')):
+                raise ValueError('unsupported forecast configuration')
+            self.branches = json.loads(Path(p['branches_path']).read_text()) if p['branches_path'] else None
+            if p['survey_path']:
+                if p['forward_mode'] not in ('history', 'fused') or not self.branches:
+                    raise ValueError('directional survey requires history/fused and two candidate branches')
+                self.survey = load_survey(p['survey_path'], p['score_id'], p['evaluation_id'])
+            elif p['forward_mode'] == 'history':
+                raise ValueError('history requires a survey')
+            self.sources = self.create_publisher(Costmap, p['output_topic']+'/sources', qos)
+            self.create_subscription(OccupancyGrid, p['occupancy_topic'], self.on_occupancy, qos)
+            if p['forward_mode'] == 'fused':
+                self.create_subscription(PoseWithCovarianceStamped, '/amcl_pose', self.on_amcl, 10)
         if p['input_mode']=='statistics':
             self.subscription=self.create_subscription(QualityGridMessage,p['statistics_topic'],self.on_statistics,qos)
         elif p['input_mode']=='mean_only':
@@ -135,6 +166,50 @@ class QualityCostNode(Node):
         self.pending_timer=self.create_timer(0.02,self.flush_pending,
                                              clock=Clock(clock_type=ClockType.STEADY_TIME))
 
+    def on_occupancy(self, msg):
+        self.occupancy = self.prediction = self.probes = None
+        self.history.clear()
+        try:
+            spec = spec_from_message(msg)
+            if len(msg.data) != spec.width*spec.height:
+                raise ValueError('invalid occupancy map size')
+            self.occupancy = spec, np.asarray(msg.data)
+        except ValueError as error:
+            self.last_error = str(error)
+
+    def on_amcl(self, msg):
+        cov = msg.pose.covariance
+        if (self.grid is not None and msg.header.frame_id == self.grid.spec.frame
+                and math.isfinite(cov[0]+cov[7])
+                and min(cov[0], cov[7]) >= 0):
+            stamp = stamp_seconds(msg.header.stamp)
+            if not self.covariance or stamp > self.covariance[0]:
+                self.covariance = stamp, math.sqrt(cov[0]+cov[7])
+
+    def forecast(self, now):
+        if self.occupancy is None:
+            raise ValueError('waiting for occupancy map')
+        spec = self.grid.spec
+        direction = self.get_parameter('direction').value
+        if direction not in ('outbound', 'return'):
+            raise ValueError('invalid survey direction')
+        if self.prediction is None or not same_geometry(spec, self.prediction.spec):
+            self.history.clear()
+            self.probes = branch_indices(spec, self.branches) if self.branches else None
+            self.prediction = predict(spec, *self.occupancy, max_range=self.settings['virtual_range'],
+                                      radius=self.settings['robot_radius'])
+        if self.survey and direction not in self.history:
+            self.history[direction] = aggregate(self.survey, self.prediction, self.occupancy[0],
+                                                direction, self.model)
+        sigma = None
+        if self.covariance and 0 <= now-self.covariance[0] <= 1.:
+            sigma = self.covariance[1]
+        costs, sources, info = combine(self.model, self.grid, now, self.settings['forward_mode'],
+                                       self.prediction, self.history.get(direction), self.probes, sigma,
+                                       self.settings['passage_gain'])
+        info.update(direction=direction, occupancy_digest=self.prediction.fingerprint)
+        return costs, sources, info
+
     def observe_clock(self,now):
         if (self.last_now is not None and now<self.last_now-0.001
                 and self.settings['input_mode']!='csv'):
@@ -144,6 +219,7 @@ class QualityCostNode(Node):
             self.pending_rewind_dropped+=int(self.pending is not None)
             self.pending=None
             self.input_invalid=False
+            self.covariance = None
             self.last_error='clock_rewound_waiting_for_new_snapshot'
         self.last_now=now
 
@@ -223,12 +299,17 @@ class QualityCostNode(Node):
         now=now_msg.nanoseconds*1e-9
         self.observe_clock(now)
         state='waiting_for_quality'
+        details = {}
         if self.grid is not None:
             offline=self.settings['input_mode']=='csv'
             stale=not offline and (self.input_invalid or now-self.source_stamp>self.settings['source_timeout'] or
                                    time.monotonic()-self.last_receive>self.settings['source_timeout'])
             try:
-                costs=self.model.costs(self.grid,self.source_stamp if offline else now)
+                sources = None
+                if self.forward and not stale:
+                    costs, sources, details = self.forecast(now)
+                else:
+                    costs=self.model.costs(self.grid,self.source_stamp if offline else now)
                 if stale:
                     costs=np.maximum(costs,self.settings['stale_cost']).astype(np.uint8)
                 spec=self.grid.spec
@@ -238,6 +319,8 @@ class QualityCostNode(Node):
                 message.metadata.map_load_time=message.header.stamp
                 message.metadata.update_time=message.header.stamp
                 message.metadata.layer='localization_quality_soft_cost'
+                if sources is not None:
+                    message.metadata.layer = 'forecast/{forward_mode}/{direction}/{decision}'.format(**details)
                 message.metadata.resolution=float(spec.resolution)
                 message.metadata.size_x=spec.width
                 message.metadata.size_y=spec.height
@@ -247,6 +330,9 @@ class QualityCostNode(Node):
                 message.metadata.origin.orientation.w=math.cos(spec.yaw/2)
                 message.data=costs.ravel().tolist()
                 self.publisher.publish(message)
+                if sources is not None:
+                    self.sources.publish(Costmap(header=message.header, metadata=message.metadata,
+                                                 data=sources.ravel().tolist()))
                 state=('offline_frozen_source_clock' if offline else 'source_stale_conservative_fallback' if stale else self.grid.statistics_mode)
             except ValueError as error:
                 self.last_error=str(error)
@@ -263,7 +349,7 @@ class QualityCostNode(Node):
             'model':self.model.mode,'input_mode':self.settings['input_mode'],
             'known_cells':int(self.grid.known.sum()) if self.grid is not None else 0,
             'source_stamp':self.source_stamp,'semantics':'soft_cost_not_occupancy_or_failure_probability',
-            **self.runtime_provenance,
+            **self.runtime_provenance, **details,
         }.items()]
         array=DiagnosticArray()
         array.header.stamp=now_msg.to_msg()

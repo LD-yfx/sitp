@@ -1,6 +1,17 @@
 quality_cost_node:
   ros__parameters:
     input_mode: statistics
+    # Opt in with map, fused, history or constant. See docs/forward_navigation.md.
+    forward_mode: online
+    occupancy_topic: /map
+    virtual_range: 20.0
+    robot_radius: 0.32
+    passage_gain: 10.0
+    branches_path: ""
+    survey_path: ""
+    direction: outbound
+    score_id: ""
+    evaluation_id: ""
     statistics_topic: /localization_quality/quality_stats
     output_topic: /localization_quality/navigation_cost
     mode: full

@@ -4,6 +4,12 @@
 
 [项目计划](docs/项目计划_多模态定位质量感知导航.docx) · [技术说明](docs/navigation.md) · [仿真验收](docs/simulation_v2_acceptance.md) · [复现实验](docs/simulation_v2_reproduction.md) · [演示视频](demos/index.html)
 
+## 前方选路开发版
+
+[实现、实测结果与复现命令](docs/forward_navigation.md) · [逐次对照](results/forward_dev_20261216/trials.csv)
+
+新增占据地图预测、独立往返巡检、实时质量融合和 Nav2 应用回执。构建后运行 `bash scripts/run_forward_experiment.sh`。原有实验默认行为保留。新结果仅适用于已验证的开发条件。
+
 ## 开发与运行
 
 以下命令均从仓库根目录执行。环境为 Ubuntu 22.04 和 ROS 2 Humble，依赖见[安装与复现](docs/simulation_v2_reproduction.md)。

@@ -338,3 +338,34 @@ def test_every_accepted_snapshot_is_evaluable_at_consumer_time(node):
         value.model.costs(value.grid, clock.nanoseconds * 1e-9)
     else:
         assert value.input_invalid
+
+
+@pytest.mark.parametrize('ros_runtime', [{'forward_mode': 'fused'}], indirect=True)
+def test_forecast_empty_snapshot_map_replacement_and_stale_floor(node):
+    value, clock, output, diagnostics = node
+    stats = message()
+    stats.header.frame_id = 'map'
+    for name in ('indices', 'mean', 'variance', 'sample_count', 'last_observed'):
+        setattr(stats, name, [])
+    occupancy = OccupancyGrid()
+    occupancy.info = stats.info
+    occupancy.header.frame_id = 'map'
+    occupancy.data = [0, -1]
+    value.on_occupancy(occupancy)
+    value.on_statistics(stats)
+    sources = []
+    value.sources = SimpleNamespace(publish=sources.append)
+    value.publish_cost()
+    assert not value.grid.known.any()
+    assert list(sources[-1].data) == [1, 0]
+    assert list(output[-1].data) == [200, 140]
+    assert output[-1].metadata.layer == 'forecast/fused/outbound/active'
+    occupancy.data = [-1, 0]
+    value.on_occupancy(occupancy)
+    value.publish_cost()
+    assert list(output[-1].data) == [140, 200]
+    clock.nanoseconds += 3_000_000_000
+    value.publish_cost()
+    assert len(sources) == 2 and min(output[-1].data) >= value.settings['stale_cost']
+    assert diagnostics[-1].status[0].message == 'source_stale_conservative_fallback'
+    assert not output[-1].metadata.layer.startswith('forecast/')
