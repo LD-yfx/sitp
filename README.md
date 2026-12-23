@@ -6,11 +6,17 @@
 
 ## 自动前方选路
 
-[五阶段实现与复现](docs/automatic_guidance.md) · [交互轨迹对照](results/guidance_20261216/routes.html) · [逐次测试](results/guidance_20261216/trials.csv) · [配对统计](results/guidance_20261216/summary.json)
+[五阶段实现与复现](docs/automatic_guidance.md) · [实机验证操作单](docs/robot_validation.md) · [交互轨迹对照](results/guidance_20261216/routes.html) · [逐次测试](results/guidance_20261216/trials.csv) · [配对统计](results/guidance_20261216/summary.json)
 
 两张新地图的 120 次有效往返均成功，未记录碰撞。完整融合和原在线模式在全部单程选择同一通道，平均位置 RMSE 分别为 78.23 和 78.09 毫米，尚未验证稳定收益。
 
 使用 `--method full --forward-mode auto_live` 自动提取候选路，结合地图、实时传感器和 AMCL 预测前方风险。已有独立巡检时用 `--forward-mode auto --survey-path 文件路径`。原有默认模式保持不变。
+
+## 实机数据与前方误差预测
+
+[研究报告](results/m2dgr_20261223/README.md) · [相关系数表](results/m2dgr_20261223/correlation.csv) · [复现命令](experiments/m2dgr/README.md)
+
+自采包离线配对有效率为 99.93%，录制时在线为 34.67%。在 M2DGR 三个序列上，当前融合评分与随后 2 秒激光里程计位移误差的相关方向不一致，尚不足以据此调整选路权重。
 
 ## 手工双通道开发版
 
