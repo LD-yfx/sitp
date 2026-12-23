@@ -24,6 +24,7 @@
       tolerance_sec: 0.25
       sensor_timeout_sec: 0.50
       queue_depth: 50
+      evaluate_on_laser: false  # true defers image scoring until a causal laser match
 
     qos:
       # Real sensors often expose different DDS contracts. Configure each

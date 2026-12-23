@@ -369,3 +369,23 @@ def test_forecast_empty_snapshot_map_replacement_and_stale_floor(node):
     assert len(sources) == 2 and min(output[-1].data) >= value.settings['stale_cost']
     assert diagnostics[-1].status[0].message == 'source_stale_conservative_fallback'
     assert not output[-1].metadata.layer.startswith('forecast/')
+
+
+def test_source_clock_metrics_reject_future_delayed_and_reordered_inputs():
+    node = SimpleNamespace(metrics=None, get_clock=lambda: SimpleNamespace(
+        now=lambda: SimpleNamespace(nanoseconds=10_000_000_000)))
+    msg = adapter.QualityMetrics(laser=.8, visual=.6, laser_valid=True, visual_valid=True)
+    def send(laser_ns, image_ns):
+        msg.laser_stamp = Time(nanoseconds=laser_ns).to_msg()
+        msg.image_stamp = Time(nanoseconds=image_ns).to_msg()
+        adapter.QualityCostNode.on_stamped_metrics(node, msg)
+    send(10_010_000_000, 9_900_000_000)
+    send(9_300_000_000, 9_250_000_000)
+    assert node.metrics is None
+    send(9_700_000_000, 9_750_000_000)
+    assert node.metrics[1] == pytest.approx(.8) and node.metrics[2] is None
+    send(9_800_000_000, 9_450_000_000)
+    assert node.metrics[2] is None
+    send(9_900_000_000, 9_890_000_000)
+    send(9_850_000_000, 9_850_000_000)
+    assert node.metrics == pytest.approx((9.9, .8, .6, 9.89))

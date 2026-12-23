@@ -16,5 +16,19 @@ LAYOUTS = {
 }
 
 
+# Matched laser zones on the same geometry. Only the sensor bridge receives the
+# zone. The route selector sees an occupancy grid and earlier observations.
+for name, blocks in (
+    ('longwall', [[-2.8, 2.8, -1.45, .85], [-2.5, -1.9, -3.8, -3.0],
+                  [-.7, .1, -3.8, -3.25], [1.6, 2.2, -3.8, -2.9]]),
+    ('alcoves', [[-2.6, 2.4, -1.30, .95], [-2.2, -1.6, 2.65, 3.8],
+                 [-.1, .45, 3.05, 3.8], [1.4, 1.95, 2.6, 3.8]]),
+):
+    for side, ymin, ymax in [('north', .98, 3.75), ('south', -3.75, -1.35)]:
+        LAYOUTS[f'{name}_{side}'] = dict(
+            split='test', bounds=[-7, 7, -4, 4], start=[-5.4, .2, 0.],
+            goal=[5.4, .2], interior=blocks, degradation=[-3.45, 3.45, ymin, ymax])
+
+
 if __name__ == '__main__':
     write_worlds(Path(__file__).resolve().parents[1]/'guidance_worlds', LAYOUTS)

@@ -10,6 +10,7 @@
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "nav_msgs/msg/occupancy_grid.hpp"
 #include "nav_msgs/msg/odometry.hpp"
+#include "quality_navigation_msgs/msg/quality_metrics.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/image_encodings.hpp"
 #include "sensor_msgs/msg/compressed_image.hpp"
@@ -196,6 +197,7 @@ public:
     sync_tolerance_sec_ = declare_parameter<double>("sync.tolerance_sec", 0.10);
     sensor_timeout_sec_ = declare_parameter<double>("sync.sensor_timeout_sec", 0.50);
     queue_depth_ = declare_parameter<int>("sync.queue_depth", 50);
+    const bool evaluate_on_laser = declare_parameter<bool>("sync.evaluate_on_laser", false);
     target_frame_ = declare_parameter<std::string>("frames.target", "odom");
     tracking_covariance_limit_ = declare_parameter<double>(
       "quality.visual.tracking_covariance_limit", 0.50);
@@ -259,6 +261,10 @@ public:
               "run_mode must be normal, laser_fail, or visual_fail");
     }
 
+    if (evaluate_on_laser) {
+      pending_images_ = std::make_unique<lq::CausalQueue<ImageJob>>(
+        static_cast<std::size_t>(queue_depth_));
+    }
     visual_queue_ = std::make_unique<lq::CausalQueue<lq::VisualQuality>>(
       static_cast<std::size_t>(queue_depth_));
     odom_queue_ = std::make_unique<lq::CausalQueue<PoseSample>>(
@@ -283,6 +289,8 @@ public:
 
     metrics_publisher_ = create_publisher<std_msgs::msg::Float32MultiArray>(
       metrics_topic_, 10);
+    stamped_metrics_publisher_ = create_publisher<quality_navigation_msgs::msg::QualityMetrics>(
+      metrics_topic_ + "_stamped", 10);
     diagnostics_publisher_ =
       create_publisher<diagnostic_msgs::msg::DiagnosticArray>(
       diagnostics_topic_, 10);
@@ -388,27 +396,52 @@ private:
     visual_queue_->push(timestamp, quality);
   }
 
+  // Single-threaded executor. Retain bounded shared messages, decode and score
+  // only the newest causal frame for each laser pivot, never a later frame.
+  using ImageJob = std::function<void()>;
+
+  template<typename Ptr>
+  void receive_image(const Ptr & message)
+  {
+    const auto stamp = message_time_seconds(*message, now().seconds());
+    if (pending_images_) {
+      pending_images_->push(stamp, [this, message, stamp]() {decode_image(message, stamp);});
+    } else {
+      decode_image(message, stamp);
+    }
+  }
+
   void on_image(const sensor_msgs::msg::Image::SharedPtr message)
+  {
+    receive_image(message);
+  }
+
+  void on_compressed_image(const sensor_msgs::msg::CompressedImage::SharedPtr message)
+  {
+    receive_image(message);
+  }
+
+  void decode_image(const sensor_msgs::msg::Image::SharedPtr & message, double stamp)
   {
     try {
       const cv::Mat image = cv_bridge::toCvCopy(
         message, sensor_msgs::image_encodings::BGR8)->image;
       process_image(
-        image, message_time_seconds(*message, now().seconds()));
+        image, stamp);
     } catch (const cv_bridge::Exception & error) {
       lq::VisualQuality invalid;
       invalid.status = "cv_bridge_error";
       std::lock_guard<std::mutex> lock(cache_mutex_);
       visual_queue_->push(
-        message_time_seconds(*message, now().seconds()), invalid);
+        stamp, invalid);
       RCLCPP_WARN_THROTTLE(
         get_logger(), *get_clock(), 5000,
         "raw image conversion failed: %s", error.what());
     }
   }
 
-  void on_compressed_image(
-    const sensor_msgs::msg::CompressedImage::SharedPtr message)
+  void decode_image(
+    const sensor_msgs::msg::CompressedImage::SharedPtr & message, double stamp)
   {
     try {
       const cv::Mat encoded(
@@ -419,13 +452,13 @@ private:
         throw std::runtime_error("imdecode returned an empty image");
       }
       process_image(
-        image, message_time_seconds(*message, now().seconds()));
+        image, stamp);
     } catch (const std::exception & error) {
       lq::VisualQuality invalid;
       invalid.status = "compressed_decode_error";
       std::lock_guard<std::mutex> lock(cache_mutex_);
       visual_queue_->push(
-        message_time_seconds(*message, now().seconds()), invalid);
+        stamp, invalid);
       RCLCPP_WARN_THROTTLE(
         get_logger(), *get_clock(), 5000,
         "compressed image conversion failed: %s", error.what());
@@ -508,6 +541,27 @@ private:
   void process_laser(lq::LaserQuality laser, double timestamp)
   {
     const auto processing_start = std::chrono::steady_clock::now();
+    if (pending_images_) {
+      // A rosbag loop starts a new epoch. Do not reuse old scores or queued
+      // frames after a large rewind. Small reordering still uses causal data.
+      if (timestamp + sensor_timeout_sec_ < last_laser_) {
+        pending_images_->clear();
+        visual_queue_->clear();
+        visual_evaluator_ = std::make_unique<lq::VisualQualityEvaluator>(quality_config_);
+        last_evaluated_image_ = -std::numeric_limits<double>::infinity();
+      }
+      last_laser_ = timestamp;
+      ImageJob job;
+      double delta = 0.0;
+      if (pending_images_->match(timestamp, sync_tolerance_sec_, &job, &delta)) {
+        const double stamp = timestamp - delta;
+        if (stamp > last_evaluated_image_) {
+          job();
+          last_evaluated_image_ = stamp;
+        }
+      }
+      pending_images_->prune_before(timestamp - sensor_timeout_sec_);
+    }
     lq::VisualQuality visual;
     PoseSample pose;
     double image_delta = std::numeric_limits<double>::quiet_NaN();
@@ -597,6 +651,18 @@ private:
       static_cast<float>(image_delta),
       static_cast<float>(latency_ms)};
     metrics_publisher_->publish(metrics);
+    quality_navigation_msgs::msg::QualityMetrics stamped;
+    stamped.laser_stamp = rclcpp::Time(static_cast<int64_t>(std::llround(timestamp * 1e9)));
+    stamped.laser = metrics.data[0];
+    stamped.visual = metrics.data[1];
+    stamped.laser_valid = laser.valid;
+    stamped.visual_valid = visual.valid && std::isfinite(image_delta) &&
+      image_delta >= 0.0 && image_delta <= sync_tolerance_sec_;
+    if (stamped.visual_valid) {
+      stamped.image_stamp = rclcpp::Time(
+        static_cast<int64_t>(std::llround((timestamp - image_delta) * 1e9)));
+    }
+    stamped_metrics_publisher_->publish(stamped);
 
     if (has_pose && pose.frame_id == target_frame_) {
       grid_->update(pose.x, pose.y, fused.q_fused, timestamp);
@@ -674,6 +740,9 @@ private:
       key_value("visual_features", std::to_string(visual.trackable_features)),
       key_value("visual_match_rate", number(visual.feature_match_rate)),
       key_value("visual_tracking_state", visual.tracking_state),
+      key_value("image_evaluation", pending_images_ ? "on_laser" : "every_image"),
+      key_value("pending_image_drops", std::to_string(
+          pending_images_ ? pending_images_->statistics().queue_drops : 0)),
       key_value("sync_direction", lq::CausalQueue<int>::direction()),
       key_value("image_delta_sec", number(image_delta)),
       key_value("odom_delta_sec", number(odom_delta)),
@@ -701,8 +770,8 @@ private:
     diagnostics_publisher_->publish(array);
 
     if (csv_.is_open()) {
-      csv_ << std::setprecision(12) <<
-        timestamp << ',' <<
+      csv_ << std::setprecision(17) <<
+        timestamp << std::setprecision(12) << ',' <<
         (has_pose ? number(pose.x) : "nan") << ',' <<
         (has_pose ? number(pose.y) : "nan") << ',' <<
         (has_pose ? pose.frame_id : "unavailable") << ',' <<
@@ -780,6 +849,11 @@ private:
   QosSettings laser_qos_;
   QosSettings odom_qos_;
   QosSettings localization_qos_;
+  double last_laser_ = -std::numeric_limits<double>::infinity();
+  double last_evaluated_image_ = -std::numeric_limits<double>::infinity();
+  std::unique_ptr<lq::CausalQueue<ImageJob>> pending_images_;
+  rclcpp::Publisher<quality_navigation_msgs::msg::QualityMetrics>::SharedPtr
+    stamped_metrics_publisher_;
   bool odom_required_ = true;
   bool publish_statistics_ = true;
   double statistics_publish_period_sec_ = 0.5;

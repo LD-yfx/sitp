@@ -37,6 +37,26 @@ class Selector:
         return new, reason if new is not None else 'blocked'
 
 
+def first_preference(reports, truncated=False):
+    """Abstain on weak history, narrow score gaps or an excessive initial detour.
+
+    Length compares the extracted skeletons, not a claim about Nav2 travel
+    distance. A blocked alternative never competes with a feasible one.
+    """
+    available = sorted((r for r in reports if not r['blocked']), key=lambda r: r['score'])
+    if len(available) < 2:
+        return None
+    if truncated:
+        return 'incomplete_network'
+    if min(r['exclusive_support'] for r in available) < .5:
+        return 'weak_history'
+    if available[0]['score'] >= .95*available[1]['score']:
+        return 'close_scores'
+    if available[0]['length_m'] > 1.1*min(r['length_m'] for r in available):
+        return 'detour_limit'
+    return None
+
+
 class Guidance:
     def __init__(self, prediction, endpoints, mode, history=None, model=None, k=4):
         self.prediction, self.mode, self.model = prediction, mode, model
@@ -44,6 +64,8 @@ class Guidance:
         self.network = extract(prediction.safe, *(spec.world_cell(*p) for p in endpoints), k=k)
         self.selector = Selector()
         self.parts = []
+        self.initial_abstention = None
+        self.exclusive = []
         for path in self.network.routes:
             x, y = np.array(path).T
             arc = np.r_[0., np.cumsum(np.hypot(np.diff(x), np.diff(y)))]*spec.resolution
@@ -53,6 +75,13 @@ class Guidance:
             offset = distance_transform_edt(mask)*spec.resolution
             self.parts.append((x, y, arc, h, set(), offset))
 
+        for j, (x, y, *_) in enumerate(self.parts):
+            separate = np.ones(len(x), dtype=bool)
+            for other, part in enumerate(self.parts):
+                if other != j:
+                    separate &= part[-1][y, x] > .25
+            self.exclusive.append(separate)
+
     def update(self, grid, now, sensors, position, blocked=None, gain=10.):
         p, spec = self.prediction, self.prediction.spec
         costs = np.zeros(spec.shape, np.uint8)
@@ -60,7 +89,7 @@ class Guidance:
         sources[p.safe] = MAP
         if self.mode == 'auto_map':
             sensors = Sensors()
-        forecast = sensors.estimate(self.model)
+        forecast = [] if self.mode == 'auto_nohead' else sensors.estimate(self.model)
         scores, reports, committed = [], [], False
         for path, (x, y, arc, h, quarantine, _) in zip(self.network.routes, self.parts):
             i = 0
@@ -86,12 +115,28 @@ class Guidance:
             report['score'] += 2*connector
             report['blocked'] = bool(blocked is not None and blocked[y[i:], x[i:]].any())
             report['history_conflicts'] = len(quarantine)
+            report['exclusive_support'] = 0.
+            report['connector_m'] = connector
+            report['risk_score'] = report['score'] - report['length_m'] - 2*connector
             if h is not None:
-                report['history_coverage'] = float((h['reliability'] > 0).mean())
+                supported = (h['reliability'] > 0) & ~np.isin(h['bins'], list(quarantine))
+                report['history_coverage'] = float(supported.mean())
+                region = self.exclusive[len(reports)]
+                if region.any():
+                    report['exclusive_support'] = float(supported[region].mean())
                 report['max_loo_shift'] = float(h['loo_shift'].max())
             scores.append(math.inf if report['blocked'] else report['score'])
             reports.append(report)
-        if committed and math.isfinite(scores[self.selector.index]):
+        # Latch abstention for this leg. Re-evaluating after the fork would
+        # turn a geometric choice into a spurious late recommendation.
+        if (self.mode == 'auto_guarded' and self.selector.index is None and
+                self.initial_abstention is None and position is not None):
+            self.initial_abstention = first_preference(reports, self.network.truncated)
+        if self.mode == 'auto_guarded' and position is None:
+            best, reason = None, 'waiting_pose'
+        elif self.initial_abstention and all(np.isfinite(scores)):
+            best, reason = None, self.initial_abstention
+        elif committed and math.isfinite(scores[self.selector.index]):
             best, reason = self.selector.index, 'committed'
         else:
             best, reason = self.selector.choose(scores, now)

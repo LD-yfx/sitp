@@ -59,7 +59,7 @@ def run(root, job, domain):
                 '--method', 'geometric' if mode == 'geometric' else 'full', *extra]
         if mode not in ('geometric', 'online'):
             args.extend(['--forward-mode', mode])
-        if mode == 'auto':
+        if mode == 'auto' and '--survey-path' not in extra:
             args.extend(['--survey-path', str(root/(world+'.json'))])
         if not dest.exists() and not dest.with_suffix('.log').exists():
             with dest.with_suffix('.log').open('x') as log:

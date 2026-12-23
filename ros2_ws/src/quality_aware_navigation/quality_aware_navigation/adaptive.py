@@ -7,7 +7,7 @@ import numpy as np
 from .forecast import LIVE, MAP
 from .uncertainty import features, horizons
 
-AUTO = ('auto_map', 'auto_live', 'auto')
+AUTO = ('auto_map', 'auto_live', 'auto', 'auto_guarded', 'auto_nohead')
 
 
 @dataclass
@@ -19,9 +19,11 @@ class Sensors:
     speed: float = 0.
     turn: float = 0.
     age: float = 0.
+    visual_age: float = None
 
     def estimate(self, model):
-        if (model is None or self.age > .5 or
+        if (model is None or not 0 <= self.age <= .5 or
+                (self.visual_age is not None and not 0 <= self.visual_age <= .5) or
                 None in (self.sigma, self.yaw_sigma, self.laser, self.visual)):
             return []
         return horizons(model, features(self.sigma, self.yaw_sigma, self.speed, self.turn,
@@ -38,23 +40,25 @@ def fuse(prediction, path, history, quarantine, grid, now, sensors, distance, fo
     # Prior confidence decreases for weak geometry and poorly constrained pose.
     weight = (1-.5*geo)/(1+dispersion)
     total = weight*geo
-    current = grid.known[y, x] & (now-grid.last_observed[y, x] <= 1.)
+    elapsed = now-grid.last_observed[y, x]
+    current = grid.known[y, x] & (elapsed >= 0.) & (elapsed <= 1.)
     observed = 1-grid.mean[y, x]
     if history is not None:
         bins = history['bins']
-        conflict = current & (grid.count[y, x] >= 3) & (abs(observed-history['risk']) > .25)
+        conflict = current & (history['reliability'] > 0) & (grid.count[y, x] >= 3) & (abs(observed-history['risk']) > .25)
         quarantine.update(bins[conflict].tolist())
         w = np.where(np.isin(bins, list(quarantine)), 0., history['reliability'])
         source[w > 0] |= history['source'][w > 0].astype(np.uint8)
         total += w*history['risk']
         weight += w
     if sensors.age <= .5 and sensors.age >= 0:
-        trust = math.exp(-sensors.age/.5)
         # The laser is the primary positioning sensor in this benchmark.
-        for q, base, span in ((sensors.laser, 1., 2.), (sensors.visual, .45, 1.)):
-            if q is None:
+        visual_age = sensors.age if sensors.visual_age is None else sensors.visual_age
+        for q, base, span, age in ((sensors.laser, 1., 2., sensors.age),
+                                   (sensors.visual, .45, 1., visual_age)):
+            if q is None or not 0 <= age <= .5:
                 continue
-            w = base*trust*np.exp(-distance/span)*(distance <= 3.)
+            w = base*math.exp(-age/.5)*np.exp(-distance/span)*(distance <= 3.)
             source[w > 0] |= LIVE
             total += w*(1-q)
             weight += w

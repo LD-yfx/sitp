@@ -14,7 +14,7 @@ from geometry_msgs.msg import PoseWithCovarianceStamped, PoseStamped
 from std_msgs.msg import Float32MultiArray
 from nav2_msgs.msg import Costmap
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
-from quality_navigation_msgs.msg import QualityGrid as QualityGridMessage
+from quality_navigation_msgs.msg import QualityGrid as QualityGridMessage, QualityMetrics
 from .grid import GridSpec, QualityGrid, load_module_one
 from .model import CostModel, CostParameters
 from .forecast import MODES, branch_indices, combine, predict, same_geometry
@@ -91,7 +91,7 @@ class QualityCostNode(Node):
             'forward_mode':'online', 'occupancy_topic':'/map', 'virtual_range':20.,
             'survey_path':'', 'score_id':'', 'evaluation_id':'', 'direction':'outbound',
             'branches_path':'', 'robot_radius':.32,
-            'passage_gain':10.,
+            'passage_gain':10., 'legacy_metrics':False,
         }
         for key,value in defaults.items():
             self.declare_parameter(key,value)
@@ -146,7 +146,7 @@ class QualityCostNode(Node):
                 raise ValueError('unsupported forecast configuration')
             self.branches = json.loads(Path(p['branches_path']).read_text()) if p['branches_path'] else None
             if p['survey_path']:
-                if p['forward_mode'] not in ('history', 'fused', 'auto') or not self.branches:
+                if p['forward_mode'] not in ('history', 'fused', 'auto', 'auto_guarded', 'auto_nohead') or not self.branches:
                     raise ValueError('directional survey requires history/fused and two candidate branches')
                 self.survey = load_survey(p['survey_path'], p['score_id'], p['evaluation_id'])
             elif p['forward_mode'] == 'history':
@@ -161,7 +161,11 @@ class QualityCostNode(Node):
                 self.head = json.loads(Path(__file__).with_name('horizons.json').read_text())
                 self.create_subscription(Odometry, '/localization/estimated_odom', self.on_estimate, 10)
                 self.create_subscription(PoseStamped, '/goal_pose', self.on_goal, 10)
-                self.create_subscription(Float32MultiArray, '/localization_quality/metrics', self.on_metrics, 10)
+                if p['legacy_metrics']:
+                    self.create_subscription(Float32MultiArray, '/localization_quality/metrics', self.on_metrics, 10)
+                else:
+                    self.create_subscription(QualityMetrics, '/localization_quality/metrics_stamped',
+                                             self.on_stamped_metrics, 10)
                 self.create_subscription(Costmap, p['output_topic']+'/applied', self.on_master, 5)
             if self.auto or p['forward_mode'] == 'fused':
                 self.create_subscription(PoseWithCovarianceStamped, '/amcl_pose', self.on_amcl, 10)
@@ -203,6 +207,21 @@ class QualityCostNode(Node):
             self.metrics = (self.get_clock().now().nanoseconds*1e-9,
                             *[d[i] if d[11+i] == 1 and 0 <= d[i] <= 1 else None for i in (0, 1)])
 
+    def on_stamped_metrics(self, msg):
+        now = self.get_clock().now().nanoseconds*1e-9
+        try:
+            stamp = stamp_seconds(msg.laser_stamp)
+            image = stamp_seconds(msg.image_stamp)
+        except ValueError:
+            return
+        if (stamp <= 0 or not 0 <= now-stamp <= .5 or
+                (self.metrics is not None and stamp <= self.metrics[0])):
+            return
+        laser = msg.laser if msg.laser_valid and 0 <= msg.laser <= 1 else None
+        visual = msg.visual if (msg.visual_valid and 0 < image <= stamp and
+                                now-image <= .5 and 0 <= msg.visual <= 1) else None
+        self.metrics = stamp, laser, visual, image
+
     def on_master(self, msg):
         if self.grid is None:
             return
@@ -237,7 +256,11 @@ class QualityCostNode(Node):
             sensors.speed, sensors.turn = self.pose[2:]
         if self.metrics and 0 <= now-self.metrics[0] <= .5:
             sensors.age = now-self.metrics[0]
-            sensors.laser, sensors.visual = self.metrics[1:]
+            sensors.laser, sensors.visual = self.metrics[1:3]
+            if len(self.metrics) == 4:
+                sensors.visual_age = now-self.metrics[3]
+                if sensors.visual_age > .5:
+                    sensors.visual = None
         if self.covariance and 0 <= now-self.covariance[0] <= 1.:
             sensors.sigma, sensors.yaw_sigma = self.covariance[1:]
         obstacles = None
@@ -246,6 +269,8 @@ class QualityCostNode(Node):
         costs, sources, info = self.guidance.update(self.grid, now, sensors, position, obstacles,
                                                     self.settings['passage_gain'])
         info['master_fresh'] = obstacles is not None
+        info['metrics_age_s'] = now-self.metrics[0] if self.metrics else None
+        info['visual_age_s'] = sensors.visual_age
         if not position or (self.master and obstacles is None):
             costs.fill(0)
             info['decision'] = 'stale_pose_or_master'

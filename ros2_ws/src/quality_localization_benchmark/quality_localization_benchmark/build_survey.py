@@ -18,7 +18,9 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(world, directories, days, base=None):
+def build(world, directories, days, base=None, *, condition='normal'):
+    if condition not in ('normal', 'laser') or (base and base.get('condition', 'normal') != condition):
+        raise ValueError('incompatible survey condition')
     import cv2
     meta = json.loads((world/'metadata.json').read_text())
     occ = GridSpec(meta['width'], meta['height'], meta['resolution'], *meta['origin'])
@@ -35,12 +37,12 @@ def build(world, directories, days, base=None):
         result = json.loads((directory/'result.json').read_text())
         legs = result['leg_actions']
         if (not result['valid_evidence'] or not result['success'] or
-                manifest['method'] != 'geometric' or manifest['condition'] != 'normal' or
+                manifest['method'] != 'geometric' or manifest['condition'] != condition or
                 not manifest['arguments'].get('survey_via') or manifest['metadata'] != meta or
                 manifest['run_id'] != result['run_id'] or len(legs) != 4 or
                 [leg['goal'] for leg in legs] != manifest['planned_waypoints']):
             raise ValueError(f'invalid independent survey: {directory}')
-        for name in ('map.pgm', 'map.yaml', 'metadata.json'):
+        for name in ('map.pgm', 'map.yaml', 'metadata.json', condition+'.json'):
             if manifest['inputs_sha256'][f"{world.resolve().parent.name}/{meta['map_id']}/{name}"] != digest(world/name):
                 raise ValueError('changed survey map')
         model_ids.add((manifest['model_report'] or {}).get('model_sha256', 'rule'))
@@ -60,6 +62,8 @@ def build(world, directories, days, base=None):
     addition = dict(schema='directional_survey_v1', model_id=model_ids.pop(), map_id=meta['map_id'],
                 expires=(datetime.now(timezone.utc)+timedelta(days=days)).isoformat(),
                 occupancy=asdict(occ), quality=asdict(spec), occupancy_digest=fingerprint, runs=runs)
+    if condition != 'normal':
+        addition['condition'] = condition
     return merge_survey(base, addition) if base else addition
 
 

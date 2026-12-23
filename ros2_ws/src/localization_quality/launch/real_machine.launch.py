@@ -35,6 +35,7 @@ def generate_launch_description():
         # The Gazebo-trained calibrator is deliberately opt-in on hardware.
         DeclareLaunchArgument("mlp_enabled", default_value="false"),
         DeclareLaunchArgument("model_path", default_value=""),
+        DeclareLaunchArgument("evaluate_on_laser", default_value="false"),
         DeclareLaunchArgument("output_csv", default_value=""),
     ]
     evaluator = Node(
@@ -65,6 +66,8 @@ def generate_launch_description():
                 "fusion.mlp_enabled": ParameterValue(
                     LaunchConfiguration("mlp_enabled"), value_type=bool),
                 "fusion.model_path": LaunchConfiguration("model_path"),
+                "sync.evaluate_on_laser": ParameterValue(
+                    LaunchConfiguration("evaluate_on_laser"), value_type=bool),
                 "output_csv": LaunchConfiguration("output_csv"),
             },
         ],

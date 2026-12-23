@@ -642,7 +642,7 @@ def main(argv=None):
     parser.add_argument('--map-id', required=True)
     parser.add_argument('--condition', choices=('normal', 'visual', 'laser', 'combined'), default='normal')
     parser.add_argument('--method', choices=METHODS, default='geometric')
-    parser.add_argument('--forward-mode', choices=('online','map','constant','history','fused','auto_map','auto_live','auto'), default='online')
+    parser.add_argument('--forward-mode', choices=('online','map','constant','history','fused','auto_map','auto_live','auto','auto_guarded','auto_nohead'), default='online')
     parser.add_argument('--survey-path', type=str)
     parser.add_argument('--passage-gain', type=float, default=10.)
     parser.add_argument('--phase', choices=('smoke', 'calibration', 'test', 'dynamic'), default='smoke')
@@ -671,7 +671,7 @@ def main(argv=None):
         parser.error('passage gain must be finite and nonnegative')
     if forward and (args.method not in ('full', 'linear') or args.phase != 'smoke' or (args.scenario and not auto)):
         parser.error('Forecast trials use full/linear outside the frozen v2 campaigns (smoke phase)')
-    if ((args.survey_path and args.forward_mode not in ('history','fused','auto')) or
+    if ((args.survey_path and args.forward_mode not in ('history','fused','auto','auto_guarded','auto_nohead')) or
             (not args.survey_path and args.forward_mode == 'history')):
         parser.error('Provide a survey for history, optionally for fused')
     if args.survey_via and (args.phase != 'smoke' or args.method != 'geometric' or
@@ -738,7 +738,10 @@ def main(argv=None):
             from quality_aware_navigation.survey import load_survey
             prior = output/'survey.json'
             prior.write_bytes(Path(args.survey_path).read_bytes())
-            load_survey(prior, (model_report or {}).get('model_sha256', 'rule'), run_id)
+            survey = load_survey(prior, (model_report or {}).get('model_sha256', 'rule'), run_id)
+            if survey.get('condition', 'normal') != 'normal' and (
+                    survey['map_id'] != args.map_id or survey['condition'] != args.condition):
+                parser.error('condition-specific survey must match the selected scenario')
     if args.phase == 'calibration' and metadata['split'] != 'development':
         parser.error('Calibration cannot use the held-out test maps.')
     if args.phase in ('test', 'dynamic') and metadata['split'] != 'test':

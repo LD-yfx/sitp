@@ -85,6 +85,11 @@ public:
     }
   }
 
+  void clear()
+  {
+    items_.clear();
+  }
+
   std::size_t size() const
   {
     return items_.size();

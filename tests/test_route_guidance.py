@@ -146,3 +146,69 @@ def test_grouped_statistics_keep_conditions_together():
     assert result['pairs'] == 24 and result['blocks'] == 6
     assert result['ci95'] == [-1., -1.] and result['sign_flip_p'] == .03125
     assert module.compare([], 'error') is None
+
+
+def test_first_preference_requires_a_margin_and_both_histories():
+    from quality_aware_navigation.guidance import first_preference
+    good = dict(score=80, length_m=10., exclusive_support=.6, blocked=False)
+    second = dict(score=100, length_m=11., exclusive_support=.9, blocked=False)
+    assert first_preference([good, second]) is None
+    assert first_preference([dict(good, score=95), second]) == 'close_scores'
+    assert first_preference([dict(good, length_m=13), second]) == 'detour_limit'
+    assert first_preference([good, dict(second, exclusive_support=.49)]) == 'weak_history'
+    assert first_preference([good, second], True) == 'incomplete_network'
+    assert first_preference([good, dict(second, blocked=True, exclusive_support=0)]) is None
+
+
+def test_guard_abstains_until_obstacle_and_nohead_disables_prediction():
+    import json
+    from pathlib import Path
+    from quality_aware_navigation import adaptive
+    from quality_aware_navigation.forecast import Prediction
+    from quality_aware_navigation.grid import GridSpec, QualityGrid
+    from quality_aware_navigation.guidance import Guidance
+    spec = GridSpec(61, 45, .2)
+    safe = np.ones(spec.shape, bool)
+    safe[13:32, 20:41] = False
+    grid = QualityGrid.empty(spec)
+    risk = np.full(spec.shape, .15)
+    risk[:13] = .95
+    pred = Prediction(spec, risk, safe, 'unit')
+    ends = [spec.cell_center(x, 22) for x in (4, 56)]
+    model = json.loads(Path(adaptive.__file__).with_name('horizons.json').read_text())
+    obs = adaptive.Sensors(laser=.7, visual=.8, sigma=.08, yaw_sigma=.02)
+    guarded = Guidance(pred, ends, 'auto_guarded', model=model)
+    for t in (0, 1):
+        cost, _, info = guarded.update(grid, t, obs, (4, 22))
+        assert info['decision'] == 'weak_history' and info['selected'] is None
+        assert not cost.any() and json.loads(info['future_max_m'])
+    obstacle = np.zeros_like(safe)
+    obstacle[:13, 30] = True
+    cost, _, info = guarded.update(grid, 2, obs, (4, 22), obstacle)
+    assert info['selected'] is not None and cost.any()
+    off = Guidance(pred, ends, 'auto_nohead', model=model)
+    assert off.update(grid, 1, obs, (4, 22))[2]['future_max_m'] == '[]'
+    obs.visual_age = .51
+    assert not obs.estimate(model)
+
+
+def test_stable_history_is_distinct_from_shared_trunk():
+    from quality_aware_navigation.forecast import Prediction
+    from quality_aware_navigation.grid import GridSpec, QualityGrid
+    from quality_aware_navigation.guidance import Guidance
+    from quality_aware_navigation.adaptive import Sensors
+    spec = GridSpec(61, 45, .2)
+    safe = np.ones(spec.shape, bool)
+    safe[13:32, 20:41] = False
+    pred = Prediction(spec, np.full(spec.shape, .35), safe, 'unit')
+    ends = [spec.cell_center(x, 22) for x in (4, 56)]
+    votes = np.full((3, *safe.shape), np.nan)
+    votes[:, :, :9] = .9
+    def run():
+        guidance = Guidance(pred, ends, 'auto_guarded', history=(votes, np.isfinite(votes).sum(0)))
+        return guidance.update(QualityGrid.empty(spec), 1., Sensors(), (4, 22))
+    assert run()[2]['decision'] == 'weak_history'
+    votes[:, :, :] = .95
+    votes[:, :13, :] = .1
+    cost, _, info = run()
+    assert info['selected'] is not None and cost.max() > 0
