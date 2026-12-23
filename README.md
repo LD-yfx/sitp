@@ -4,6 +4,17 @@
 
 [项目计划](docs/项目计划_多模态定位质量感知导航.docx) · [技术说明](docs/navigation.md) · [仿真验收](docs/simulation_v2_acceptance.md) · [复现实验](docs/simulation_v2_reproduction.md) · [演示视频](demos/index.html)
 
+## 数据集获取
+
+**[数据集目录与下载、校验指南](DATASETS.md)** 汇总公开来源、同济云盘申请方式、分卷解压命令和复核步骤。仅复核已有结果时，可直接使用仓库中的表格和脚本。
+
+| 数据 | 获取方式 | 对应材料 |
+|---|---|---|
+| M2DGR 公开序列 | [官方数据与真值](https://github.com/SJTU-ViSYS/M2DGR) · [按需下载](experiments/m2dgr/README.md#准备输入) | `room_01`、`room_dark_01`、`hall_02` 的[逐帧结果](results/m2dgr_20261223/) |
+| Gazebo 质量评估训练数据 | [申请 27 组原始录包及场景](DATASETS.md#申请项目数据) | [正式数据卡](ros2_ws/src/localization_quality/docs/5_data_card.md) · [训练划分](archive/module_one/localization_quality_final/results/formal_training/dataset_split.json) |
+| 导航仿真原始记录 | [按实验申请](DATASETS.md#申请项目数据) | [315 项定位基准](results/simulation_v2_execution_20261031/delivery_index/experiment_matrix_315.csv) · [120 次自动选路](results/guidance_20261216/trials.csv) · [35 条开发记录](results/forward_dev_20261216/trials.csv) |
+| 真机传感器数据 | [2026 年 12 月 22 日录包需单独授权](DATASETS.md#申请项目数据) | [同步统计](results/m2dgr_20261223/timing.json) · [早期独立录包说明](ros2_ws/src/localization_quality/config/dataset_description.md) |
+
 ## 自动前方选路
 
 [五阶段实现与复现](docs/automatic_guidance.md) · [实机验证操作单](docs/robot_validation.md) · [交互轨迹对照](results/guidance_20261216/routes.html) · [逐次测试](results/guidance_20261216/trials.csv) · [配对统计](results/guidance_20261216/summary.json)
@@ -50,6 +61,6 @@ bash scripts/run_research_native.sh benchmark_runner --help
 
 ## 新实验和历史数据
 
-将新实验写入 `local_runs/` 下的新目录。原始 rosbag、逐帧记录、调试运行和中间分析已压缩归档。日常构建、演示、读取最终指标、恢复冻结版本均无需解压。复算历史指标或重绘视频前，先按[归档说明](docs/history.md)恢复原始数据。
+将新实验写入 `local_runs/` 下的新目录。日常构建、演示、读取最终指标、恢复冻结版本均无需下载原始录包。复算已选任务可按[数据集指南](DATASETS.md)获取对应实验包。追溯早期尝试、调试记录和中间分析时，参见[完整历史归档说明](docs/history.md)。
 
 `navigation/`、`module 2/module_two/`、`module 1/` 和本机的 `runtime/ros2_ws/` 提供旧路径兼容。开发和 Git 操作请直接使用上表中的目录。发布范围见 [Git 版本管理说明](docs/Git版本管理说明.md)。
